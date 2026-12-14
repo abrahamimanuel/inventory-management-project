@@ -1,0 +1,82 @@
+{
+  "sQ": {
+    "s": [
+      48,
+      56,
+      91
+    ],
+    "Q": [
+      11,
+      19,
+      32
+    ],
+    "S": [
+      59,
+      75,
+      123
+    ],
+    "lot_factor": 1.0,
+    "safety_factor": 1.0,
+    "status": "no feasible candidate, textbook kept",
+    "textbook": {
+      "s": [
+        48,
+        56,
+        91
+      ],
+      "Q": [
+        11,
+        19,
+        32
+      ],
+      "S": [
+        59,
+        75,
+        123
+      ]
+    },
+    "val_tune_cost": 561337.1864948454,
+    "val_tune_fill": 0.16132930513595167,
+    "val_tune_bullwhip_Factory": 3.4810421834757426
+  },
+  "sS": {
+    "s": [
+      75,
+      109,
+      142
+    ],
+    "Q": [
+      2,
+      3,
+      5
+    ],
+    "S": [
+      77,
+      112,
+      147
+    ],
+    "lot_factor": 0.15,
+    "safety_factor": 2.0,
+    "status": "constraints met",
+    "textbook": {
+      "s": [
+        48,
+        77,
+        114
+      ],
+      "Q": [
+        11,
+        19,
+        33
+      ],
+      "S": [
+        59,
+        96,
+        147
+      ]
+    },
+    "val_tune_cost": 44275.875979381446,
+    "val_tune_fill": 0.9817388385364216,
+    "val_tune_bullwhip_Factory": 1.053833246748628
+  }
+}

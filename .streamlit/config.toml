@@ -1,0 +1,10 @@
+[browser]
+gatherUsageStats = false
+
+[server]
+# No fixed address: a hosting service (Streamlit Community Cloud) must be able to reach the app.
+# To keep a local run private to this computer, start it with  --server.address localhost
+headless = true
+
+[theme]
+base = "light"

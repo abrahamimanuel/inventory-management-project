@@ -1,0 +1,22 @@
+
+Normal operation  (row = listener, column = sender)
+           Retailer  Warehouse  Factory
+Retailer      0.000      0.533    0.467
+Warehouse     0.540      0.000    0.460
+Factory       0.452      0.548    0.000
+day-to-day std:
+           Retailer  Warehouse  Factory
+Retailer      0.000      0.124    0.124
+Warehouse     0.093      0.000    0.093
+Factory       0.099      0.099    0.000
+
+15% supply disruptions  (row = listener, column = sender)
+           Retailer  Warehouse  Factory
+Retailer      0.000      0.548    0.452
+Warehouse     0.528      0.000    0.472
+Factory       0.458      0.542    0.000
+day-to-day std:
+           Retailer  Warehouse  Factory
+Retailer      0.000      0.118    0.118
+Warehouse     0.097      0.000    0.097
+Factory       0.104      0.104    0.000

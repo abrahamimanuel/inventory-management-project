@@ -1,0 +1,20 @@
+
+=== TEST (best baseline: (s, Q)) ===
+               total_cost  total_cost_ci95  cost_vs_best_baseline_%  fill_rate  bullwhip_weekly_Retailer  bullwhip_weekly_Warehouse  bullwhip_weekly_Factory  bullwhip_Factory  decision_time_us
+policy                                                                                                                                                                                          
+Pass-through    16098.880           29.863                   61.389      1.000                     1.029                      1.119                    1.055             0.996            11.901
+Base-stock      11125.889           84.901                   11.536      0.924                     1.005                      1.176                    1.172             1.008            12.577
+(s, Q)           9975.190          114.752                    0.000      0.929                     1.014                      1.451                    1.507             3.093            23.117
+(s, S)          10042.444           85.884                    0.674      0.947                     0.987                      1.133                    1.626             4.267            17.809
+(s, S)-robust   13702.421           37.374                   37.365      0.999                     1.002                      1.201                    1.291             4.374            23.960
+PPO (RL)         8939.991           56.260                  -10.378      0.935                     1.237                      1.463                    2.452             3.591           414.673
+PPO-robust      10783.343           59.131                    8.102      0.984                     1.708                      1.809                    2.893             3.842           433.479
+
+PPO per training seed:
+model
+ppo_abl_oul_seed0     8801.0
+ppo_abl_oul_seed1     8924.0
+ppo_abl_oul_seed2     9095.0
+ppo_robust_seed0     10609.0
+ppo_robust_seed1     11019.0
+ppo_robust_seed2     10723.0

@@ -1,0 +1,16 @@
+[  1.1 min] step    25,600  val cost     21,679  fill 0.981  best 21,679
+[  2.1 min] step    51,200  val cost     12,877  fill 0.821  best 12,877
+[  3.0 min] step    76,800  val cost     84,726  fill 0.994  best 12,877
+[  4.0 min] step   102,400  val cost      9,016  fill 0.946  best 9,016
+[  4.9 min] step   128,000  val cost      5,954  fill 0.691  best 5,954
+[  5.8 min] step   153,600  val cost      9,206  fill 0.418  best 5,954
+[  6.9 min] step   179,200  val cost      6,788  fill 0.584  best 5,954
+[  8.4 min] step   204,800  val cost      5,674  fill 0.674  best 5,674
+[  9.1 min] step   230,400  val cost      5,691  fill 0.656  best 5,674
+[  9.8 min] step   256,000  val cost      6,395  fill 0.598  best 5,674
+[ 10.5 min] step   281,600  val cost      6,496  fill 0.591  best 5,674
+[ 11.3 min] step   307,200  val cost      7,405  fill 0.485  best 5,674
+[ 12.2 min] step   332,800  val cost      7,412  fill 0.553  best 5,674
+[ 12.9 min] step   358,400  val cost      6,251  fill 0.591  best 5,674
+[ 13.9 min] step   384,000  val cost      7,515  fill 0.492  best 5,674
+done. best val cost 5,674  -> C:\Users\abrah\S2 Projects\AI Class Final Project\models\SKU_3\ppo_team_anh_seed0

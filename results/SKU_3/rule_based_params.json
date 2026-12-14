@@ -1,0 +1,82 @@
+{
+  "sQ": {
+    "s": [
+      5,
+      5,
+      8
+    ],
+    "Q": [
+      1,
+      2,
+      3
+    ],
+    "S": [
+      6,
+      7,
+      11
+    ],
+    "lot_factor": 1.0,
+    "safety_factor": 1.0,
+    "status": "no feasible candidate, textbook kept",
+    "textbook": {
+      "s": [
+        5,
+        5,
+        8
+      ],
+      "Q": [
+        1,
+        2,
+        3
+      ],
+      "S": [
+        6,
+        7,
+        11
+      ]
+    },
+    "val_tune_cost": 45092.984506627385,
+    "val_tune_fill": 0.08888888888888888,
+    "val_tune_bullwhip_Factory": 1.0182511262562084
+  },
+  "sS": {
+    "s": [
+      5,
+      7,
+      10
+    ],
+    "Q": [
+      1,
+      2,
+      3
+    ],
+    "S": [
+      6,
+      9,
+      13
+    ],
+    "lot_factor": 1.0,
+    "safety_factor": 1.0,
+    "status": "no feasible candidate, textbook kept",
+    "textbook": {
+      "s": [
+        5,
+        7,
+        10
+      ],
+      "Q": [
+        1,
+        2,
+        3
+      ],
+      "S": [
+        6,
+        9,
+        13
+      ]
+    },
+    "val_tune_cost": 5440.443004418262,
+    "val_tune_fill": 0.605925925925926,
+    "val_tune_bullwhip_Factory": 1.9288822147780205
+  }
+}

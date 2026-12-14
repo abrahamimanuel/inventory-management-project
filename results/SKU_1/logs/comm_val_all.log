@@ -1,0 +1,31 @@
+
+=== VAL_COMM_ALL (best baseline: (s, Q)) ===
+                                total_cost  total_cost_ci95  cost_vs_best_baseline_%  fill_rate  bullwhip_weekly_Retailer  bullwhip_weekly_Warehouse  bullwhip_weekly_Factory  bullwhip_Factory  decision_time_us
+policy                                                                                                                                                                                                           
+Pass-through                     14576.984           65.351                   13.779      0.937                     0.730                      0.703                    0.839             0.898             6.969
+Base-stock                       13875.738          333.731                    8.305      0.859                     0.804                      0.800                    1.080             0.935             6.558
+(s, Q)                           12811.706          257.804                    0.000      0.862                     0.873                      1.094                    1.558             3.084            13.855
+(s, S)                           12864.606          281.283                    0.413      0.876                     0.821                      0.841                    1.429             4.292            10.214
+PPO (RL)                         10865.495          151.640                  -15.191      0.868                     1.054                      1.366                    2.224             3.584           336.060
+MARL (decentralized)             12824.702          277.938                    0.101      0.847                     1.028                      1.193                    2.224             3.469           382.952
+MARL + comm (lr 3e-4)            11701.094          139.763                   -8.669      0.873                     1.118                      1.306                    1.984             3.445          2237.100
+MARL + comm (lr decay)           11032.789          182.898                  -13.885      0.847                     1.172                      1.527                    2.370             3.924          1858.974
+MARL + comm (lr decay, msg 16)   11062.919          194.851                  -13.650      0.855                     1.118                      1.512                    2.289             3.944          1821.888
+
+PPO per training seed:
+model
+ppo_abl_oul_seed0          11008.0
+ppo_abl_oul_seed1          10877.0
+ppo_abl_oul_seed2          10711.0
+ppo_marl_comm_lr_seed0     10931.0
+ppo_marl_comm_lr_seed1     10832.0
+ppo_marl_comm_lr_seed2     11336.0
+ppo_marl_comm_s16_seed0    11359.0
+ppo_marl_comm_s16_seed1    11040.0
+ppo_marl_comm_s16_seed2    10790.0
+ppo_marl_comm_seed0        11849.0
+ppo_marl_comm_seed1        11838.0
+ppo_marl_comm_seed2        11416.0
+ppo_marl_seed0             12388.0
+ppo_marl_seed1             12948.0
+ppo_marl_seed2             13139.0

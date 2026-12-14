@@ -1,0 +1,12 @@
+                       total_cost  total_cost_ci95  fill_rate  bullwhip_weekly_Retailer  bullwhip_weekly_Warehouse  bullwhip_weekly_Factory
+policy                                                                                                                                     
+(s, S)                  12864.606          281.283      0.876                     0.821                      0.841                    1.429
+MARL (decentralized)    12824.702          277.938      0.847                     1.028                      1.193                    2.224
+MARL + attention comm   11032.789          182.898      0.847                     1.172                      1.527                    2.370
+PPO (RL)                10865.495          151.640      0.868                     1.054                      1.366                    2.224
+
+Total PPO advantage over (s, S): 1,999  (15.5%)
+  value of learning           : 40  (2% of the advantage)
+  value of information sharing: 1,959  (98% of the advantage)
+    of which communication    : 1,792  (90% of the advantage)
+    remaining gap to central  : 167  (8% of the advantage)

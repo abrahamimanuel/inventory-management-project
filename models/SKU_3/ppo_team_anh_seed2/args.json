@@ -1,0 +1,36 @@
+{
+  "config": "configs/default.yaml",
+  "action_mode": "quantity",
+  "timesteps": 384000,
+  "n_envs": 1,
+  "seed": 2,
+  "tag": "team_anh",
+  "bullwhip_penalty": 0.0,
+  "obs_lead_time": false,
+  "marl": false,
+  "actor_net": [
+    64,
+    64
+  ],
+  "comm": false,
+  "msg_dim": 64,
+  "n_heads": 4,
+  "lr": 0.0001,
+  "lr_decay": false,
+  "n_steps": 256,
+  "batch_size": 64,
+  "gamma": 0.99,
+  "ent_coef": 0.0,
+  "net": [
+    64,
+    64
+  ],
+  "log_std_init": 0.0,
+  "max_grad_norm": 1000000000.0,
+  "init": "xavier",
+  "eval_every": 25600,
+  "vec": "dummy",
+  "set": [
+    "env.horizon=128"
+  ]
+}

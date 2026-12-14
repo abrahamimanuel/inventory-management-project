@@ -1,0 +1,24 @@
+
+=== TEST (best baseline: (s, Q)) ===
+                      total_cost  total_cost_ci95  cost_vs_best_baseline_%  fill_rate  bullwhip_weekly_Retailer  bullwhip_weekly_Warehouse  bullwhip_weekly_Factory  bullwhip_Factory  decision_time_us
+policy                                                                                                                                                                                                 
+Pass-through           54777.591           57.940                    1.781      1.000                     1.021                      1.020                    0.954             1.009            13.711
+Base-stock             62358.516           62.895                   15.867      1.000                     1.007                      1.056                    1.186             1.246            15.041
+(s, Q)                 53819.172          118.699                    0.000      1.000                     1.187                      1.333                    1.259             7.518            27.307
+(s, S)                 55391.429          109.300                    2.921      1.000                     1.076                      1.686                    2.176             9.104            22.467
+(s, S)-robust          71450.365          119.278                   32.760      1.000                     1.660                      1.611                    2.460             8.274            19.468
+PPO (RL)               30727.741          313.777                  -42.906      0.990                     1.647                      2.561                    3.479             7.439           420.057
+PPO-robust             45968.728          836.431                  -14.587      0.999                     1.987                      2.830                    6.721             6.971           440.822
+MARL (decentralized)   38682.781          186.143                  -28.125      0.987                     1.624                      2.956                    4.872             7.956           651.539
+
+PPO per training seed:
+model
+ppo_abl_oul_seed0    32162.0
+ppo_abl_oul_seed1    29399.0
+ppo_abl_oul_seed2    30622.0
+ppo_marl_seed0       39106.0
+ppo_marl_seed1       39060.0
+ppo_marl_seed2       37882.0
+ppo_robust_seed0     51124.0
+ppo_robust_seed1     42638.0
+ppo_robust_seed2     44145.0

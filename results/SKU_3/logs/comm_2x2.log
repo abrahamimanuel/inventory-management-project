@@ -1,0 +1,5 @@
+                 agents       learning_rate  val_total_cost
+       no communication             lr 3e-4     5268.854767
+       no communication lr decay 1e-4->1e-5     5638.543103
+attention communication             lr 3e-4     4528.707645
+attention communication lr decay 1e-4->1e-5     5338.626258

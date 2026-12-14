@@ -1,0 +1,21 @@
+[  1.5 min] step   100,000  val cost     44,094  fill 0.984  best 44,094
+[  4.0 min] step   200,000  val cost     43,820  fill 0.983  best 43,820
+[  6.2 min] step   300,000  val cost     41,590  fill 0.964  best 41,590
+[  8.5 min] step   400,000  val cost     40,895  fill 0.962  best 40,895
+[ 10.7 min] step   500,000  val cost     41,070  fill 0.942  best 40,895
+[ 13.0 min] step   600,000  val cost     42,278  fill 0.943  best 40,895
+[ 15.5 min] step   700,000  val cost     40,087  fill 0.942  best 40,087
+[ 18.0 min] step   800,000  val cost     39,041  fill 0.936  best 39,041
+[ 21.1 min] step   900,000  val cost     38,640  fill 0.946  best 38,640
+[ 23.8 min] step 1,000,000  val cost     39,996  fill 0.950  best 38,640
+[ 26.3 min] step 1,100,000  val cost     39,846  fill 0.938  best 38,640
+[ 28.8 min] step 1,200,000  val cost     39,727  fill 0.944  best 38,640
+[ 31.2 min] step 1,300,000  val cost     38,611  fill 0.935  best 38,611
+[ 33.6 min] step 1,400,000  val cost     39,123  fill 0.934  best 38,611
+[ 36.0 min] step 1,500,000  val cost     39,618  fill 0.930  best 38,611
+[ 38.5 min] step 1,600,000  val cost     39,453  fill 0.935  best 38,611
+[ 41.1 min] step 1,700,000  val cost     39,151  fill 0.939  best 38,611
+[ 43.7 min] step 1,800,000  val cost     39,840  fill 0.928  best 38,611
+[ 46.1 min] step 1,900,000  val cost     41,224  fill 0.932  best 38,611
+[ 48.5 min] step 2,000,000  val cost     40,177  fill 0.942  best 38,611
+done. best val cost 38,611  -> C:\Users\abrah\S2 Projects\AI Class Final Project\models\SKU_2\ppo_marl_seed2

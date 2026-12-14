@@ -1,0 +1,5 @@
+agents,learning_rate,val_total_cost
+no communication,lr 3e-4,39461.031918671244
+no communication,lr decay 1e-4->1e-5,40343.61288659794
+attention communication,lr 3e-4,35242.655870561284
+attention communication,lr decay 1e-4->1e-5,34047.22737113402

@@ -1,0 +1,23 @@
+
+=== VAL_COMM (best baseline: (s, Q)) ===
+                       total_cost  total_cost_ci95  cost_vs_best_baseline_%  fill_rate  bullwhip_weekly_Retailer  bullwhip_weekly_Warehouse  bullwhip_weekly_Factory  bullwhip_Factory  decision_time_us
+policy                                                                                                                                                                                                  
+Pass-through             5459.015          100.092                    2.195      0.674                     0.917                      0.909                    0.866             0.998            14.565
+Base-stock               5509.218           89.546                    3.135      0.624                     0.904                      0.909                    0.866             0.998            13.715
+(s, Q)                   5341.769          102.397                    0.000      0.630                     0.923                      1.098                    1.135             2.246            24.818
+(s, S)                   6186.221          173.402                   15.808      0.617                     0.926                      0.947                    1.447             4.574            20.901
+PPO (RL)                 4880.273           62.505                   -8.639      0.662                     0.935                      0.963                    1.325             2.107           686.013
+MARL (decentralized)     5268.855           58.369                   -1.365      0.710                     0.968                      1.036                    0.924             1.450           675.135
+MARL + attention comm    4528.708           62.013                  -15.221      0.800                     1.026                      1.108                    1.460             2.861          1679.898
+
+PPO per training seed:
+model
+ppo_abl_oul_seed0      4867.0
+ppo_abl_oul_seed1      4980.0
+ppo_abl_oul_seed2      4794.0
+ppo_marl_comm_seed0    4380.0
+ppo_marl_comm_seed1    4661.0
+ppo_marl_comm_seed2    4545.0
+ppo_marl_seed0         5145.0
+ppo_marl_seed1         5335.0
+ppo_marl_seed2         5327.0

@@ -1,0 +1,28 @@
+
+=== SKU_2 TEST (best classical: (s, Q)) ===
+                          total_cost  total_cost_ci95  cost_vs_best_classical_%  fill_rate  bullwhip_weekly_Factory  avg_on_hand_total
+policy                                                                                                                                
+Pass-through                54777.59            57.94                      1.78       1.00                     0.95             250.25
+Base-stock                  62358.52            62.90                     15.87       1.00                     1.19             313.03
+(s, Q)                      53819.17           118.70                      0.00       1.00                     1.26             299.28
+(s, S)                      55391.43           109.30                      2.92       1.00                     2.18             309.64
+Lars: echelon (s,S) rule    42066.04            91.97                    -21.84       1.00                     1.44             234.25
+PPO (RL)                    30727.74           313.78                    -42.91       0.99                     3.48             150.87
+MARL + attention comm       30222.24           214.01                    -43.84       0.99                     4.11             140.82
+Anh: PPO (raw quantity)     74608.09         12932.70                     38.63       0.99                     2.00             330.49
+Lars: Echelon-HAPPO         38234.65           239.54                    -28.96       1.00                     2.13             199.55
+
+per training seed:
+                 policy                  model  total_cost  fill_rate  cost_vs_best_classical_%
+               PPO (RL)      ppo_abl_oul_seed0     32162.1        1.0                     -40.2
+               PPO (RL)      ppo_abl_oul_seed1     29398.8        1.0                     -45.4
+               PPO (RL)      ppo_abl_oul_seed2     30622.3        1.0                     -43.1
+  MARL + attention comm ppo_marl_comm_lr_seed0     29695.9        1.0                     -44.8
+  MARL + attention comm ppo_marl_comm_lr_seed1     30857.9        1.0                     -42.7
+  MARL + attention comm ppo_marl_comm_lr_seed2     30112.9        1.0                     -44.0
+Anh: PPO (raw quantity)     ppo_team_anh_seed0     30495.7        1.0                     -43.3
+Anh: PPO (raw quantity)     ppo_team_anh_seed1     31064.3        1.0                     -42.3
+Anh: PPO (raw quantity)     ppo_team_anh_seed2    162264.3        1.0                     201.5
+    Lars: Echelon-HAPPO        team_lars_seed0     39318.7        1.0                     -26.9
+    Lars: Echelon-HAPPO        team_lars_seed1     36711.2        1.0                     -31.8
+    Lars: Echelon-HAPPO        team_lars_seed2     38674.1        1.0                     -28.1

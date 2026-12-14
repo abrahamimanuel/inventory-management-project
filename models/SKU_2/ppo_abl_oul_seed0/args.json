@@ -1,0 +1,32 @@
+{
+  "config": "configs/default.yaml",
+  "action_mode": "order_up_to",
+  "timesteps": 2000000,
+  "n_envs": 8,
+  "seed": 0,
+  "tag": "abl_oul",
+  "bullwhip_penalty": 0.0,
+  "obs_lead_time": false,
+  "marl": false,
+  "actor_net": [
+    64,
+    64
+  ],
+  "comm": false,
+  "msg_dim": 64,
+  "n_heads": 4,
+  "lr": 0.0003,
+  "lr_decay": false,
+  "n_steps": 1024,
+  "batch_size": 512,
+  "gamma": 0.99,
+  "ent_coef": 0.0,
+  "net": [
+    128,
+    128
+  ],
+  "log_std_init": -0.5,
+  "eval_every": 100000,
+  "vec": "dummy",
+  "set": []
+}

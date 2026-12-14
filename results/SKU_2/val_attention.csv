@@ -1,0 +1,13 @@
+condition,listener,sender,weight,weight_daily_std
+Normal operation,Retailer,Warehouse,0.46462047,0.08907949
+Normal operation,Retailer,Factory,0.5353795,0.08907948
+Normal operation,Warehouse,Retailer,0.64598477,0.096272595
+Normal operation,Warehouse,Factory,0.35401508,0.096272595
+Normal operation,Factory,Retailer,0.5712717,0.0739178
+Normal operation,Factory,Warehouse,0.4287283,0.0739178
+15% supply disruptions,Retailer,Warehouse,0.47395214,0.09163949
+15% supply disruptions,Retailer,Factory,0.52604747,0.0916395
+15% supply disruptions,Warehouse,Retailer,0.65238863,0.093647696
+15% supply disruptions,Warehouse,Factory,0.34761164,0.09364768
+15% supply disruptions,Factory,Retailer,0.5731331,0.07486323
+15% supply disruptions,Factory,Warehouse,0.42686713,0.07486324

@@ -1,0 +1,8 @@
+Validation cost per communication variant (mean over seeds; std / min / max across seeds):
+                  mean     std      min      max
+tag                                             
+marl_comm_lr   34047.0  1482.0  32789.0  35680.0
+marl_comm_s16  34486.0   320.0  34124.0  34731.0
+marl_comm      35243.0  1689.0  33454.0  36810.0
+
+selected: marl_comm_lr  -> results/selected_comm.json

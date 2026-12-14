@@ -1,0 +1,13 @@
+iteration    0   calibration cost/day 31.7452  (anchor rule)
+iteration   20   cost index 1.46   calibration cost/day 31.8301
+iteration   40   cost index 1.32   calibration cost/day 32.7943
+iteration   60   cost index 1.32   calibration cost/day 32.6850
+iteration   80   cost index 1.34   calibration cost/day 32.3064
+iteration  100   cost index 1.41   calibration cost/day 32.6000
+iteration  120   cost index 1.27   calibration cost/day 31.6466  <- best
+iteration  140   cost index 1.37   calibration cost/day 31.3780  <- best
+iteration  160   cost index 1.31   calibration cost/day 30.7003  <- best
+iteration  180   cost index 1.29   calibration cost/day 31.1052
+iteration  200   cost index 1.47   calibration cost/day 30.8849
+kept iteration 160 (calibration cost/day 30.7003)
+done: kept iteration 160, 8.3 min -> C:\Users\abrah\S2 Projects\AI Class Final Project\models\SKU_1\team_lars_seed0

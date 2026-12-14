@@ -1,0 +1,65 @@
+Running 4 stage(s) for SKU_1, SKU_2, SKU_3; about 5.2 single-core hours of work, 16 job(s) at a time at below-normal priority.
+
+[baselines] Tune the classical baselines with Optuna (training period only): 2 to run, 19 already done (skipped)
+  [11:55] start  SKU_2/lars_tune
+  [11:55] start  SKU_3/lars_tune
+  [11:56] done   SKU_3/lars_tune (0.9 min)
+  [11:56] done   SKU_2/lars_tune (1.0 min)
+
+[team] Retrain the teammates' methods (Anh: PPO, Lars: Echelon-HAPPO) on our simulator: 18 to run
+  [11:56] start  SKU_1/ppo_team_anh_seed0
+  [11:56] start  SKU_1/ppo_team_anh_seed1
+  [11:56] start  SKU_1/ppo_team_anh_seed2
+  [11:56] start  SKU_1/team_lars_seed0
+  [11:56] start  SKU_1/team_lars_seed1
+  [11:56] start  SKU_1/team_lars_seed2
+  [11:56] start  SKU_2/ppo_team_anh_seed0
+  [11:56] start  SKU_2/ppo_team_anh_seed1
+  [11:56] start  SKU_2/ppo_team_anh_seed2
+  [11:56] start  SKU_2/team_lars_seed0
+  [11:56] start  SKU_2/team_lars_seed1
+  [11:56] start  SKU_2/team_lars_seed2
+  [11:56] start  SKU_3/ppo_team_anh_seed0
+  [11:56] start  SKU_3/ppo_team_anh_seed1
+  [11:56] start  SKU_3/ppo_team_anh_seed2
+  [11:56] start  SKU_3/team_lars_seed0
+  [12:04] done   SKU_3/team_lars_seed0 (8.3 min)
+  [12:04] start  SKU_3/team_lars_seed1
+  [12:04] done   SKU_2/team_lars_seed1 (8.4 min)
+  [12:04] start  SKU_3/team_lars_seed2
+  [12:04] done   SKU_1/team_lars_seed0 (8.4 min)
+  [12:04] done   SKU_1/team_lars_seed1 (8.4 min)
+  [12:05] done   SKU_2/team_lars_seed0 (8.5 min)
+  [12:05] done   SKU_1/team_lars_seed2 (8.6 min)
+  [12:05] done   SKU_2/team_lars_seed2 (8.6 min)
+  [12:10] done   SKU_1/ppo_team_anh_seed0 (14.2 min)
+  [12:10] done   SKU_3/ppo_team_anh_seed0 (14.2 min)
+  [12:10] done   SKU_1/ppo_team_anh_seed1 (14.2 min)
+  [12:10] done   SKU_2/ppo_team_anh_seed1 (14.2 min)
+  [12:10] done   SKU_1/ppo_team_anh_seed2 (14.3 min)
+  [12:10] done   SKU_2/ppo_team_anh_seed2 (14.3 min)
+  [12:10] done   SKU_2/ppo_team_anh_seed0 (14.3 min)
+  [12:10] done   SKU_3/ppo_team_anh_seed1 (14.3 min)
+  [12:10] done   SKU_3/ppo_team_anh_seed2 (14.3 min)
+  [12:11] done   SKU_3/team_lars_seed2 (6.2 min)
+  [12:11] done   SKU_3/team_lars_seed1 (6.3 min)
+
+[test] ONE-TIME evaluation on the held-out TEST period: 6 to run, 33 already done (skipped)
+  [12:11] start  SKU_1/team_val
+  [12:11] start  SKU_2/team_val
+  [12:11] start  SKU_3/team_val
+  [12:13] done   SKU_1/team_val (2.0 min)
+  [12:13] done   SKU_2/team_val (2.0 min)
+  [12:13] done   SKU_3/team_val (2.0 min)
+  [12:13] start  SKU_1/team_test
+  [12:13] start  SKU_2/team_test
+  [12:13] start  SKU_3/team_test
+  [12:15] done   SKU_1/team_test (2.1 min)
+  [12:15] done   SKU_2/team_test (2.1 min)
+  [12:15] done   SKU_3/team_test (2.1 min)
+
+[report] Cross-product report figures, PDF (needs tectonic) and Word file (needs pandoc): 1 to run, 3 already done (skipped)
+  [12:15] start  team_table
+  [12:15] done   team_table (0.1 min)
+
+All stages finished in 0.3 h. Results: results/<SKU>/, figures/<SKU>/, report/.

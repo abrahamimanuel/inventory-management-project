@@ -1,0 +1,14 @@
+ppo_main_seed0           val cost     11,110  fill 0.860
+ppo_main_seed1           val cost     10,732  fill 0.884
+ppo_main_seed2           val cost     10,866  fill 0.874
+ppo_abl_oul_seed0        val cost     11,008  fill 0.863
+ppo_abl_oul_seed1        val cost     10,877  fill 0.872
+ppo_abl_oul_seed2        val cost     10,711  fill 0.868
+
+                      val_cost          fill_rate       
+                          mean      std      mean    std
+design  action_mode                                     
+abl_oul order_up_to  10865.495  148.753     0.868  0.005
+main    s_S          10902.436  191.477     0.873  0.012
+
+Selected main design (lowest mean validation cost): abl_oul

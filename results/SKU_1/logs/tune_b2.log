@@ -1,0 +1,11 @@
+base_stock: train cost 11,841  params {'S0': 3.63, 'S1': 6.5, 'S2': 9.8}
+        sq: train cost 10,601  params {'s0': 3.2, 's1': 6.71, 's2': 8.67, 'Q0': 0.67, 'Q1': 1.43, 'Q2': 1.8}
+        sS: train cost 11,001  params {'S0': 9.72, 'S1': 8.28, 'S2': 24.64, 'frac0': 0.18, 'frac1': 0.7, 'frac2': 0.33}
+
+Validation (mean over seeds):
+              total_cost  holding_cost  backlog_cost  order_cost  fill_rate  bullwhip_Retailer  bullwhip_Warehouse  bullwhip_Factory
+policy                                                                                                                              
+Pass-through   13789.517     10430.120       285.367    3074.030      0.937              0.902               0.907             0.898
+Base-stock     10445.404      4216.620      3232.600    2996.184      0.634              0.938               0.938             0.944
+(s, Q)          9198.008      4853.360      2586.767    1757.882      0.681              1.157               1.593             2.314
+(s, S)          9680.839      6226.453      2561.867     892.519      0.649              4.333               4.297             4.292

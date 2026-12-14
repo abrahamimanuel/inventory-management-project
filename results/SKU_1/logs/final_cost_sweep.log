@@ -1,0 +1,5 @@
+b/h =   2: PPO vs best baseline -16.5%
+b/h =   5: PPO vs best baseline -9.5%
+b/h =  10: PPO vs best baseline -10.4%
+b/h =  20: PPO vs best baseline -12.8%
+b/h =  50: PPO vs best baseline -9.2%

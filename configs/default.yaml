@@ -1,0 +1,64 @@
+# Default experiment configuration: 3-echelon serial supply chain
+# Retailer (stage 0) <- Warehouse (stage 1) <- Factory (stage 2) <- raw supplier (unlimited)
+
+seed: 42
+
+data:
+  source: new_dataset      # new_dataset | m5 | poisson
+  dataset_file: new_dataset/final_filtered_dataset.csv
+  m5_dir: data/raw/m5      # the M5 calendar (weekday, events, SNAP days) is read from here
+  # The three study products: store CA_3 (highest revenue), the most typical product of the
+  # Smooth, Erratic and Intermittent demand classes (ADI / CV2 on the calibration period).
+  # See new_dataset/selected_sku_parameters.csv.
+  skus:
+    SKU_1: {item_id: FOODS_3_097, store_id: CA_3, pattern: Smooth}
+    SKU_2: {item_id: HOUSEHOLD_1_439, store_id: CA_3, pattern: Erratic}
+    SKU_3: {item_id: HOUSEHOLD_1_056, store_id: CA_3, pattern: Intermittent}
+  # Active product. `--sku` on src.run_all (or the INV_SKU environment variable) picks another.
+  # load_config() fills item_id / store_id from it, and uses the next product in the list as
+  # the "unseen product" of the distribution-shift stress test (shift_item_id / shift_store_id).
+  sku: SKU_1
+  poisson_mean: 100        # used when source == poisson
+  splits:                  # inclusive date ranges; time-ordered, no shuffling (new_dataset/split_summary.csv)
+    train: ["2011-01-29", "2014-10-17"]   # "Calibration" in new_dataset, 1,358 days
+    val:   ["2014-10-18", "2015-08-04"]   # 291 days
+    test:  ["2015-08-05", "2016-05-22"]   # 292 days
+
+env:
+  stage_names: [Retailer, Warehouse, Factory]
+  horizon: 365             # days per training episode (random window inside train split)
+  # Initial on-hand inventory per stage, in days of mean demand
+  init_inventory_days: [7, 10, 14]
+  # Shipping lead time INTO each stage (days), sampled independently per shipment
+  lead_time:
+    - {min: 1, max: 3}     # Warehouse -> Retailer
+    - {min: 2, max: 5}     # Factory   -> Warehouse
+    - {min: 3, max: 7}     # Supplier  -> Factory
+  # Supplier disruption: with probability `prob`, a shipment is delayed by extra days
+  disruption: {prob: 0.0, extra_min: 5, extra_max: 10}
+  # Max order per stage per day, in multiples of mean demand (capacity constraint),
+  # but never below max_order_min_units, so a slow seller can still order a few days' worth
+  max_order_mult: [4.0, 4.0, 4.0]
+  max_order_min_units: 10
+  # Max order-up-to level per stage (RL action scale), in days of mean demand
+  max_target_days: [15, 25, 35]
+  demand_history: 7        # past days of demand included in the RL observation
+
+costs:
+  # Cost per unit per day of on-hand inventory (value-added grows downstream)
+  holding: [1.0, 0.6, 0.4]
+  # Cost per unit per day of backlog. Retailer = customer stock-out penalty;
+  # Warehouse/Factory = internal penalty for unfilled orders owed downstream
+  backlog: [10.0, 3.0, 2.0]
+  # Fixed cost per order placed (truck dispatch / setup), quoted for a product that sells
+  # fixed_order_ref_demand units a day. The products differ 13-fold in volume (0.8 to 10.4 a
+  # day), so the fixed cost is scaled by (training mean demand / reference): a slow seller
+  # shares the truck with other products and pays its share. This keeps the order-vs-holding
+  # trade-off the same in days of demand for every product.
+  fixed_order: [50.0, 100.0, 200.0]
+  fixed_order_ref_demand: 100
+  # Variable cost per unit ordered
+  unit_order: [0.0, 0.0, 0.0]
+
+eval:
+  n_seeds: 30              # lead-time randomness replications per policy

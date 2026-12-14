@@ -1,0 +1,28 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+*.prof
+
+# raw M5 data (311 MB) is downloaded automatically by src/data/download.py;
+# data/processed/ (the cached product series, under 100 KB each) IS kept so the code runs without it
+data/raw/
+
+# keep the selected checkpoints (best_model.zip); drop the rest
+models/**/tb/
+models/**/last_model.zip
+
+# the earlier single-product study (TX_2, FOODS_3_586), kept locally for reference
+archive/
+
+# local tool output
+.playwright-mcp/
+report/*.log
+report/_docx_build.tex
+
+# kept on this computer only (not for a public repository)
+Requirements/
+TODO.md
+_anh_nb.txt
+other_models/Anh Model/*.pdf

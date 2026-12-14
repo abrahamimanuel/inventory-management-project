@@ -1,0 +1,136 @@
+scenario,policy,model,total_cost,cost_vs_best_classical_%
+Deterministic,PPO (RL),ppo_abl_oul_seed0,32791.6030927835,-38.5732536070732
+Deterministic,PPO (RL),ppo_abl_oul_seed1,29294.045876288663,-45.125039426280686
+Deterministic,PPO (RL),ppo_abl_oul_seed2,28517.66546391753,-46.579391095524116
+Deterministic,PPO-robust,ppo_robust_seed0,50273.47010309277,-5.825412390567819
+Deterministic,PPO-robust,ppo_robust_seed1,43998.58298969072,-17.579820928283308
+Deterministic,PPO-robust,ppo_robust_seed2,44409.31391752578,-16.8104207721376
+Deterministic,MARL + attention comm,ppo_marl_comm_lr_seed0,29440.155670103093,-44.85133980797392
+Deterministic,MARL + attention comm,ppo_marl_comm_lr_seed1,30702.53659793815,-42.486589512418625
+Deterministic,MARL + attention comm,ppo_marl_comm_lr_seed2,30933.95463917525,-42.05308654247851
+Deterministic,PPO (raw quantity),ppo_team_anh_seed0,31752.736597938136,-40.519306336926434
+Deterministic,PPO (raw quantity),ppo_team_anh_seed1,31972.941752577317,-40.10680786437042
+Deterministic,PPO (raw quantity),ppo_team_anh_seed2,157342.15773195872,194.74060150611882
+Deterministic,Echelon-HAPPO,team_lars_seed0,38861.29329896907,-27.203229399228224
+Deterministic,Echelon-HAPPO,team_lars_seed1,36244.936082474225,-32.10431065335884
+Deterministic,Echelon-HAPPO,team_lars_seed2,38094.69175257732,-28.63926284478413
+Default (trained),PPO (RL),ppo_abl_oul_seed0,32154.522525773198,-40.158043831918775
+Default (trained),PPO (RL),ppo_abl_oul_seed1,29437.15342783505,-45.215269680039285
+Default (trained),PPO (RL),ppo_abl_oul_seed2,30494.559819587634,-43.24735779777178
+Default (trained),PPO-robust,ppo_robust_seed0,51064.701932989694,-4.9647945367330415
+Default (trained),PPO-robust,ppo_robust_seed1,42657.23113402062,-20.611722542989664
+Default (trained),PPO-robust,ppo_robust_seed2,44375.745953608246,-17.413438742459565
+Default (trained),MARL + attention comm,ppo_marl_comm_lr_seed0,29542.667293814437,-45.018900533583995
+Default (trained),MARL + attention comm,ppo_marl_comm_lr_seed1,30854.714123711332,-42.57708387086644
+Default (trained),MARL + attention comm,ppo_marl_comm_lr_seed2,30149.432938144328,-43.889664574219864
+Default (trained),PPO (raw quantity),ppo_team_anh_seed0,30572.691752577324,-43.101948463655596
+Default (trained),PPO (raw quantity),ppo_team_anh_seed1,31050.218350515457,-42.213235974766924
+Default (trained),PPO (raw quantity),ppo_team_anh_seed2,159479.7525257732,196.80367210224256
+Default (trained),Echelon-HAPPO,team_lars_seed0,39359.43538659795,-26.7491655235337
+Default (trained),Echelon-HAPPO,team_lars_seed1,36702.47492268042,-31.693966414128006
+Default (trained),Echelon-HAPPO,team_lars_seed2,38634.980747422676,-28.097429449037215
+High variance,PPO (RL),ppo_abl_oul_seed0,32707.242242268043,-34.10574665769388
+High variance,PPO (RL),ppo_abl_oul_seed1,29032.156778350512,-41.50982587722075
+High variance,PPO (RL),ppo_abl_oul_seed2,29734.23221649485,-40.0953765499489
+High variance,PPO-robust,ppo_robust_seed0,48562.383273195876,-2.162892162924235
+High variance,PPO-robust,ppo_robust_seed1,45322.53319587629,-8.690116323391484
+High variance,PPO-robust,ppo_robust_seed2,43401.835824742266,-12.559684972130924
+High variance,MARL + attention comm,ppo_marl_comm_lr_seed0,31095.498917525772,-37.35287529595273
+High variance,MARL + attention comm,ppo_marl_comm_lr_seed1,32879.69744845361,-33.758306572026676
+High variance,MARL + attention comm,ppo_marl_comm_lr_seed2,31326.26412371134,-36.88795988528169
+High variance,PPO (raw quantity),ppo_team_anh_seed0,33450.42345360825,-32.60848282063436
+High variance,PPO (raw quantity),ppo_team_anh_seed1,33381.73512886597,-32.74686703042803
+High variance,PPO (raw quantity),ppo_team_anh_seed2,107586.18420103095,116.75050514387686
+High variance,Echelon-HAPPO,team_lars_seed0,36405.90301546392,-26.654171003258075
+High variance,Echelon-HAPPO,team_lars_seed1,34392.90832474227,-30.709688161953608
+High variance,Echelon-HAPPO,team_lars_seed2,35991.780876288656,-27.48848986607578
+Disruptions 5%,PPO (RL),ppo_abl_oul_seed0,32256.7387113402,-38.983010217460375
+Disruptions 5%,PPO (RL),ppo_abl_oul_seed1,30248.436469072167,-42.78192363190422
+Disruptions 5%,PPO (RL),ppo_abl_oul_seed2,30581.94685567011,-42.151053907797134
+Disruptions 5%,PPO-robust,ppo_robust_seed0,50405.33987113402,-4.653035899715185
+Disruptions 5%,PPO-robust,ppo_robust_seed1,42270.38422680412,-20.041154018952902
+Disruptions 5%,PPO-robust,ppo_robust_seed2,43738.141365979376,-17.26473811510887
+Disruptions 5%,MARL + attention comm,ppo_marl_comm_lr_seed0,30678.210283505156,-41.968961581439956
+Disruptions 5%,MARL + attention comm,ppo_marl_comm_lr_seed1,31131.132706185563,-41.11221152111047
+Disruptions 5%,MARL + attention comm,ppo_marl_comm_lr_seed2,30583.739690721653,-42.147662573074776
+Disruptions 5%,PPO (raw quantity),ppo_team_anh_seed0,30898.523170103093,-41.5522167495831
+Disruptions 5%,PPO (raw quantity),ppo_team_anh_seed1,31343.314484536084,-40.7108475296198
+Disruptions 5%,PPO (raw quantity),ppo_team_anh_seed2,150197.79296391754,184.1148102618768
+Disruptions 5%,Echelon-HAPPO,team_lars_seed0,38482.895335051544,-27.205584777983816
+Disruptions 5%,Echelon-HAPPO,team_lars_seed1,36216.02706185567,-31.493602841487835
+Disruptions 5%,Echelon-HAPPO,team_lars_seed2,37953.4674742268,-28.20705286388111
+Disruptions 15%,PPO (RL),ppo_abl_oul_seed0,32764.06239690722,-35.69954509809337
+Disruptions 15%,PPO (RL),ppo_abl_oul_seed1,32325.80793814433,-36.55963261471044
+Disruptions 15%,PPO (RL),ppo_abl_oul_seed2,32142.598891752576,-36.919185861875725
+Disruptions 15%,PPO-robust,ppo_robust_seed0,48899.57347938145,-4.033120766787423
+Disruptions 15%,PPO-robust,ppo_robust_seed1,43309.09012886598,-15.00461197581442
+Disruptions 15%,PPO-robust,ppo_robust_seed2,42510.481701030934,-16.571904962142558
+Disruptions 15%,MARL + attention comm,ppo_marl_comm_lr_seed0,31091.918092783504,-38.98117843507956
+Disruptions 15%,MARL + attention comm,ppo_marl_comm_lr_seed1,31976.146134020622,-37.245854390099865
+Disruptions 15%,MARL + attention comm,ppo_marl_comm_lr_seed2,31711.95845360825,-37.76433063471838
+Disruptions 15%,PPO (raw quantity),ppo_team_anh_seed0,32101.98278350516,-36.99889619220706
+Disruptions 15%,PPO (raw quantity),ppo_team_anh_seed1,33986.640231958765,-33.30019943715288
+Disruptions 15%,PPO (raw quantity),ppo_team_anh_seed2,132693.5225,160.41501679266088
+Disruptions 15%,Echelon-HAPPO,team_lars_seed0,36704.78079896908,-27.96576706949301
+Disruptions 15%,Echelon-HAPPO,team_lars_seed1,34913.27270618556,-31.48165542091127
+Disruptions 15%,Echelon-HAPPO,team_lars_seed2,36677.95518041237,-28.0184131502911
+Promotion spikes,PPO (RL),ppo_abl_oul_seed0,34238.352422680415,-35.710888389846296
+Promotion spikes,PPO (RL),ppo_abl_oul_seed1,30805.598711340204,-42.15654569701069
+Promotion spikes,PPO (RL),ppo_abl_oul_seed2,32326.52131443299,-39.300720107813646
+Promotion spikes,PPO-robust,ppo_robust_seed0,50890.20432989691,-4.443824117511685
+Promotion spikes,PPO-robust,ppo_robust_seed1,43399.204329896915,-18.509621709823477
+Promotion spikes,PPO-robust,ppo_robust_seed2,45229.45265463917,-15.072977406059984
+Promotion spikes,MARL + attention comm,ppo_marl_comm_lr_seed0,30721.451675257733,-42.314547990099605
+Promotion spikes,MARL + attention comm,ppo_marl_comm_lr_seed1,32592.91840206185,-38.80050818500376
+Promotion spikes,MARL + attention comm,ppo_marl_comm_lr_seed2,31532.706159793812,-40.79126119590127
+Promotion spikes,PPO (raw quantity),ppo_team_anh_seed0,32220.55832474227,-39.499686062327854
+Promotion spikes,PPO (raw quantity),ppo_team_anh_seed1,32431.464020618565,-39.10366993240372
+Promotion spikes,PPO (raw quantity),ppo_team_anh_seed2,138558.0975257732,160.16955741200448
+Promotion spikes,Echelon-HAPPO,team_lars_seed0,39571.0874484536,-25.697649638550423
+Promotion spikes,Echelon-HAPPO,team_lars_seed1,36830.08175257732,-30.84441660124828
+Promotion spikes,Echelon-HAPPO,team_lars_seed2,38682.763350515466,-27.365649499446263
++30% level shift,PPO (RL),ppo_abl_oul_seed0,32178.565515463917,-37.918604353676564
++30% level shift,PPO (RL),ppo_abl_oul_seed1,30591.43365979382,-40.98062278415594
++30% level shift,PPO (RL),ppo_abl_oul_seed2,31960.442628865974,-38.33942402060353
++30% level shift,PPO-robust,ppo_robust_seed0,49840.68381443299,-3.8434696636751364
++30% level shift,PPO-robust,ppo_robust_seed1,42131.10989690722,-18.71738032350503
++30% level shift,PPO-robust,ppo_robust_seed2,44919.48231958763,-13.337835001681054
++30% level shift,MARL + attention comm,ppo_marl_comm_lr_seed0,31190.713221649487,-39.82444596314638
++30% level shift,MARL + attention comm,ppo_marl_comm_lr_seed1,32228.14342783505,-37.822954782481354
++30% level shift,MARL + attention comm,ppo_marl_comm_lr_seed2,31008.14332474227,-40.176674032404435
++30% level shift,PPO (raw quantity),ppo_team_anh_seed0,33675.06020618557,-35.03145020341879
++30% level shift,PPO (raw quantity),ppo_team_anh_seed1,32400.507835051547,-37.49041593905128
++30% level shift,PPO (raw quantity),ppo_team_anh_seed2,153204.1735824742,195.57342791650768
++30% level shift,Echelon-HAPPO,team_lars_seed0,38264.26644329897,-26.17759598260534
++30% level shift,Echelon-HAPPO,team_lars_seed1,35529.507242268046,-31.453706500180612
++30% level shift,Echelon-HAPPO,team_lars_seed2,37442.75860824742,-27.76251290222007
+Extra noise,PPO (RL),ppo_abl_oul_seed0,34275.38074742268,-35.5060800068425
+Extra noise,PPO (RL),ppo_abl_oul_seed1,31291.275953608252,-41.12109030364094
+Extra noise,PPO (RL),ppo_abl_oul_seed2,33066.82634020619,-37.780144059428075
+Extra noise,PPO-robust,ppo_robust_seed0,50843.4393298969,-4.330961850339232
+Extra noise,PPO-robust,ppo_robust_seed1,43280.02453608248,-18.562584022005723
+Extra noise,PPO-robust,ppo_robust_seed2,45700.87981958762,-14.007406411582435
+Extra noise,MARL + attention comm,ppo_marl_comm_lr_seed0,31817.977422680415,-40.130027865649694
+Extra noise,MARL + attention comm,ppo_marl_comm_lr_seed1,33464.91652061856,-37.031081738727025
+Extra noise,MARL + attention comm,ppo_marl_comm_lr_seed2,31449.374664948456,-40.82360547873603
+Extra noise,PPO (raw quantity),ppo_team_anh_seed0,34656.83054123711,-34.78832889956925
+Extra noise,PPO (raw quantity),ppo_team_anh_seed1,33206.07582474227,-37.51812668955733
+Extra noise,PPO (raw quantity),ppo_team_anh_seed2,144632.3624742268,172.14600714641358
+Extra noise,Echelon-HAPPO,team_lars_seed0,39294.604046391745,-26.061709767546347
+Extra noise,Echelon-HAPPO,team_lars_seed1,36768.08018041236,-30.8157175865705
+Extra noise,Echelon-HAPPO,team_lars_seed2,38617.97510309278,-27.334881705613277
+New SKU (HOUSEHOLD_1_056),PPO (RL),ppo_abl_oul_seed0,4499.436539027983,9.715296837459398
+New SKU (HOUSEHOLD_1_056),PPO (RL),ppo_abl_oul_seed1,4476.614462444772,9.158798065878738
+New SKU (HOUSEHOLD_1_056),PPO (RL),ppo_abl_oul_seed2,4506.202901325478,9.88028937408929
+New SKU (HOUSEHOLD_1_056),PPO-robust,ppo_robust_seed0,4142.890368188512,1.0211928911988633
+New SKU (HOUSEHOLD_1_056),PPO-robust,ppo_robust_seed1,4804.770338733431,17.160626531214707
+New SKU (HOUSEHOLD_1_056),PPO-robust,ppo_robust_seed2,5334.340530191458,30.073788045576123
+New SKU (HOUSEHOLD_1_056),MARL + attention comm,ppo_marl_comm_lr_seed0,4610.25142857143,12.417432625976609
+New SKU (HOUSEHOLD_1_056),MARL + attention comm,ppo_marl_comm_lr_seed1,3940.8306774668627,-3.905877143930514
+New SKU (HOUSEHOLD_1_056),MARL + attention comm,ppo_marl_comm_lr_seed2,4289.401664212076,4.593758076602894
+New SKU (HOUSEHOLD_1_056),PPO (raw quantity),ppo_team_anh_seed0,7847.443608247423,91.35387229621618
+New SKU (HOUSEHOLD_1_056),PPO (raw quantity),ppo_team_anh_seed1,8080.3868483063325,97.03401391120694
+New SKU (HOUSEHOLD_1_056),PPO (raw quantity),ppo_team_anh_seed2,56947.7519293078,1288.6270987388516
+New SKU (HOUSEHOLD_1_056),Echelon-HAPPO,team_lars_seed0,3324.712842415317,-18.929436332552008
+New SKU (HOUSEHOLD_1_056),Echelon-HAPPO,team_lars_seed1,3203.415832106038,-21.88717056797116
+New SKU (HOUSEHOLD_1_056),Echelon-HAPPO,team_lars_seed2,3205.280368188512,-21.84170529071292

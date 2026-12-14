@@ -1,0 +1,23 @@
+
+=== ABLATION_TEST (best baseline: (s, Q)) ===
+                           total_cost  total_cost_ci95  cost_vs_best_baseline_%  fill_rate  bullwhip_weekly_Retailer  bullwhip_weekly_Warehouse  bullwhip_weekly_Factory  bullwhip_Factory  decision_time_us
+policy                                                                                                                                                                                                      
+Pass-through                16098.880           29.863                   61.389      1.000                     1.029                      1.119                    1.055             0.996            11.792
+Base-stock                  11125.889           84.901                   11.536      0.924                     1.005                      1.176                    1.172             1.008            12.477
+(s, Q)                       9975.190          114.752                    0.000      0.929                     1.014                      1.451                    1.507             3.093            27.252
+(s, S)                      10042.444           85.884                    0.674      0.947                     0.987                      1.133                    1.626             4.267            20.963
+PPO (RL)                     8939.991           56.260                  -10.378      0.935                     1.237                      1.463                    2.452             3.591           449.838
+PPO ((s,S) action)           9053.191           77.120                   -9.243      0.931                     1.421                      1.455                    2.432             4.249           445.157
+PPO (raw-quantity action)    9512.653           86.904                   -4.637      0.942                     0.856                      0.923                    1.819             1.238           403.523
+PPO + bullwhip penalty       9354.318          144.139                   -6.224      0.927                     1.429                      1.668                    2.933             4.296           394.016
+
+PPO per training seed:
+model
+ppo_abl_bw_seed0     9354.0
+ppo_abl_oul_seed0    8801.0
+ppo_abl_oul_seed1    8924.0
+ppo_abl_oul_seed2    9095.0
+ppo_abl_qty_seed0    9513.0
+ppo_main_seed0       8934.0
+ppo_main_seed1       9182.0
+ppo_main_seed2       9043.0

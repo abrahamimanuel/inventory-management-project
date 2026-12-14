@@ -1,0 +1,11 @@
+# report: keep only the LaTeX source and the PDF (ignore .aux, .log, .out, .synctex.gz, ...)
+report/*
+!report/*.tex
+!report/*.pdf
+
+# Python cache
+__pycache__/
+*.pyc
+
+# raw M5 data: too large for GitHub (files over 100 MB are rejected); download it, see README
+data/raw/

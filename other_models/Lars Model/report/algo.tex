@@ -1,0 +1,180 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1.9cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.4em}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+
+\title{\vspace{-1.6cm}\textbf{Echelon-HAPPO: our multi-agent replenishment algorithm}}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-1.4cm}
+
+\section*{1\quad Idea}
+Three agents (store, warehouse, factory) decide when and how much each echelon orders from the
+one above it. They do not start from zero. Action $0$ means ``use the best classical policy'', a
+tuned echelon $(s,S)$ rule. The agents only learn \emph{corrections} to this rule, depending on the
+current state of the chain. The learning method is based on HAPPO (heterogeneous-agent PPO), as used
+for inventory control by Liu et~al.\ (2025). We add three changes that make it work on our problem:
+\textbf{event-driven decisions}, \textbf{common random numbers} and \textbf{shared information}.
+
+\section*{2\quad Architecture}
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  font=\small, >={Stealth[length=2mm]},
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=4pt, fill=white},
+  env/.style={box, fill=blue!6},
+  act/.style={box, fill=orange!12, minimum width=2.5cm},
+  rule/.style={box, fill=green!10},
+  train/.style={box, fill=gray!10},
+  lab/.style={font=\scriptsize, align=center}
+]
+% environment
+\node[env, minimum width=3.4cm, minimum height=3.6cm] (env) {};
+\node[anchor=north, font=\small\bfseries] at (env.north) {Supply chain (M5 demand)};
+\node[box, font=\scriptsize, minimum width=2.4cm] (fac) at ($(env.center)+(0,0.6)$) {Factory};
+\node[box, font=\scriptsize, minimum width=2.4cm, below=1.5mm of fac] (wh) {Warehouse};
+\node[box, font=\scriptsize, minimum width=2.4cm, below=1.5mm of wh] (st) {Store $\rightarrow$ customers};
+\node[lab, below=1mm of st] {random lead times\\[-2pt]1--3 days};
+
+% actors
+\node[act, right=2.3cm of env.north east, anchor=north west] (a3) {Factory actor\\[-1pt]\scriptsize MLP $2{\times}64$};
+\node[act, below=2.5mm of a3] (a2) {Warehouse actor\\[-1pt]\scriptsize MLP $2{\times}64$};
+\node[act, below=2.5mm of a2] (a1) {Store actor\\[-1pt]\scriptsize MLP $2{\times}64$};
+
+% order rule
+\node[rule, right=1.6cm of a2] (rule) {\textbf{Order rule}\\ tuned echelon $(s,S)$\\ + corrections $(a_s,a_Q,a_\alpha)$\\ \scriptsize acts only on decision days};
+
+% arrows: observation to actors
+\coordinate (obs) at ($(env.east)+(1.5,0)$);
+\draw[->] (env.east) -- node[lab, below]{state of\\whole chain} (obs) ;
+\foreach \a in {a1,a2,a3} \draw[->] (obs) |- (\a.west);
+% actors to rule
+\foreach \a in {a1,a2,a3} \draw[->] (\a.east) -- ($(rule.west)+(0,0)$);
+\node[lab] at ($(a1.east)!0.5!(rule.west)+(0.15,-0.75)$) {3 numbers\\[-2pt]per actor};
+% rule back to env
+\draw[->, thick] (rule.north) |- ($(env.north)+(0,0.45)$) node[lab, pos=0.75, above]{order quantities (every day)} -- (env.north);
+
+% training part
+\node[train, below=1.25cm of a1, xshift=-2.4cm] (critic) {\textbf{Central critic}\\ sees whole chain\\ value $V_i$ per agent};
+\node[train, right=0.5cm of critic] (adv) {\textbf{Advantages}\\ GAE per agent\\ $-$ group mean (CRN)};
+\node[train, right=0.5cm of adv] (upd) {\textbf{Sequential update}\\ agents one by one,\\ random order, factor $M$};
+\draw[->] (critic) -- (adv);
+\draw[->] (adv) -- (upd);
+\draw[->, dashed] (upd.north) -- node[lab, above right, pos=0.3]{update} ($(a1.south)+(1.05,0)$);
+\draw[->, dashed] (env.south) |- node[lab, pos=0.25, left]{states,\\costs} (critic.west);
+\begin{scope}[on background layer]
+\node[draw, dashed, rounded corners, fit=(critic)(adv)(upd), inner sep=5pt,
+      label={[font=\scriptsize\itshape]south:training only (not needed to make decisions)}] {};
+\end{scope}
+\end{tikzpicture}
+\caption{Architecture. Solid arrows: making decisions. Dashed: learning.}
+\end{figure}
+
+\vspace{-2mm}
+\textbf{Observation.} Each actor sees the state of the \emph{whole} chain (23 numbers per echelon):
+stock, backlog, open orders, units arriving in 1, 2 and 3 days, echelon position, recent orders or
+demand (last day, 7- and 28-day average), weekday, SNAP day, event day and SKU.
+
+\textbf{Order rule.} The echelon position of echelon $i$ is
+$IP_i = \text{stock at } i \text{ and below} + \text{units in transit} - \text{customer backlog}$.
+Echelon $i$ makes a decision only on days when $IP_i \le s_i$, its current reorder point. Then it orders
+\[
+q_i = Q_i^*\,(1+0.5\,a_Q) + \alpha_i\,(s_i - IP_i),
+\qquad\text{and sets the next reorder point } s_i \leftarrow s_i^*\,(1+0.5\,a_s).
+\]
+$s_i^*, Q_i^*$ are the tuned classical values. The smoothing gain $\alpha_i\in[0,1]$ comes from $a_\alpha$
+($-1\to0$, $0\to1$). It controls how much of the shortfall is passed upstream; a smaller $\alpha$
+gives smoother orders. With all actions $0$ the rule is exactly the tuned echelon $(s,S)$ policy.
+
+\clearpage
+\section*{3\quad Training}
+One iteration has five steps:
+\begin{enumerate}
+\item \textbf{Play.} 16 copies of the chain each play a random 180-day window of the calibration data.
+  The copies form 4 groups of 4. Copies in a group share the \emph{same} demand window and lead times
+  (\emph{common random numbers}); only the agents' exploration differs.
+\item \textbf{Reward.} Agent $i$ gets $r_i = -\big[(1-\beta)\,C_{\text{chain}} + \beta\,C_i\big]$ with
+  $\beta=0.25$, where $C_i$ is its own holding, backlog and fixed order cost.
+\item \textbf{Advantage.} For each agent, $A_i$ (GAE) says how much better than expected an action was.
+  We subtract the mean of $A_i$ over the 4 copies in the group on the same day. The luck of the demand
+  draw then cancels out. Only decision days are used.
+\item \textbf{Critic.} The critic learns the expected future reward $V_i$ for each agent.
+\item \textbf{Actors, one after another} in a random order (HAPPO). Agent $i$ minimises
+\[
+L_i = -\,\mathbb{E}\Big[\min\big(\rho_i M \hat A_i,\ \text{clip}(\rho_i,0.8,1.2)\, M \hat A_i\big)\Big]
+      + c_t\,\lVert \mu_i\rVert^2 ,
+\]
+  where $\rho_i$ is the new/old probability ratio of its action and $M$ is the product of the ratios of
+  the agents already updated. So each agent adapts to what its teammates will do now. The penalty
+  $c_t\lVert\mu_i\rVert^2$ keeps the mean action $\mu_i$ near the tuned rule early on; $c_t$ falls
+  from 0.5 to 0.
+\end{enumerate}
+Every 20 iterations the noise-free policy is scored on the whole calibration period, and the best
+checkpoint is kept. Validation and testing data are never used for training or model selection.
+
+\textbf{Settings.} 200 iterations (576{,}000 simulated days, the same as the library PPO), learning rate
+$5\cdot10^{-4}$ decaying to 10\,\%, 4 epochs, batch size 720, $\gamma=0.99$, $\lambda=0.95$, gradient
+norm $\le 0.5$, initial exploration std $\approx0.2$, 3 seeds.
+
+\section*{4\quad Results and what matters}
+\begin{minipage}[t]{0.46\textwidth}
+\centering
+\small Validation cost per day (mean of 3 seeds)\\[2pt]
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+Method & SKU\,1 & SKU\,2 & SKU\,3 \\
+\midrule
+Echelon $(s,S)$, tuned & 0.173 & 0.236 & 0.282\\
+PPO (Stable-Baselines3) & 0.169 & 0.229 & 0.275\\
+\textbf{Echelon-HAPPO} & \textbf{0.156} & \textbf{0.208} & \textbf{0.260}\\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.46\textwidth}
+\centering
+\small Ablation: cost when one part is removed (2 seeds)\\[2pt]
+\begin{tabular}{lr}
+\toprule
+Part removed & Cost change\\
+\midrule
+Shared information & $+10.1\,\%$\\
+Common random numbers & $+7.5\,\%$\\
+Event-driven decisions & $+3.2\,\%$\\
+Sequential updates (HAPPO) & $-0.2\,\%$\\
+Mixed reward ($\beta=0$) & $-0.2\,\%$\\
+Anchor penalty & $-1.6\,\%$\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+\medskip
+Echelon-HAPPO is 8--12\,\% cheaper than the best classical rule and 5--9\,\% cheaper than the library
+PPO. The saving comes from \textbf{fewer backlogs and fewer orders} (every order pays the fixed cost);
+for SKU\,2 and 3 the agents even hold slightly \emph{more} stock than the tuned rule. Fewer but larger
+orders also explain the \emph{higher} bullwhip at the store and warehouse (warehouse ratio 9.8--33.7
+vs.\ 7.2--27.3 for the tuned rule): with fixed order costs, low cost and smooth orders pull in opposite
+directions.
+
+The ablation shows that the gain comes from our three changes. Without shared information or common
+random numbers, the agents do not beat the tuned rule at all. Event-driven decisions matter because
+noise on a daily reorder point fires orders at random, and every order pays the fixed cost. The parts
+taken from HAPPO had no measurable effect; the anchor penalty even hurt slightly.
+
+\textbf{Related work.} Our algorithm combines existing ideas. The HAPPO update, central critic and mixed
+reward follow Liu et al.\ (2025); in their public code, agents order 0--20 units every period from local
+information, on synthetic demand with a fixed lead time. Learning corrections to a classical rule is
+related to structure-based policies such as DeepStock (NeurIPS 2025). Comparing actions on the same
+random scenario goes back to PEGASUS (Ng and Jordan, 2000) and is used for inventory in Deep Controlled
+Learning (Temiz\"oz et al., 2025); comparing a sample with its group mean is the idea of GRPO (Shao
+et al., 2024). New in our work are the combination, the event-driven decisions, and the use of real M5
+demand with random lead times and fixed order costs.
+
+\end{document}
