@@ -1,6 +1,6 @@
 % AI in Industrial Management, Group Project Technical Report
 % Option 3: Multi-Echelon Inventory & Dynamic Replenishment
-% Compile: pdflatex main.tex (twice), or upload the report/ and figures/ folders to Overleaf.
+% Compile: pdflatex group5_report.tex (twice), or upload the report/ and figures/ folders to Overleaf.
 \documentclass[11pt,a4paper]{article}
 
 \usepackage[a4paper,margin=0.8in]{geometry}
@@ -54,12 +54,14 @@ Reinforcement Learning versus Tuned Classical Policies for Smooth, Erratic and I
 \renewcommand{\arraystretch}{1.5}
 \begin{tabularx}{0.9\textwidth}{>{\bfseries}p{0.34\textwidth}X}
 \toprule
-Group number & Group [XX] \\
+Group number & Group 5 \\
 Selected track & Option 3: Multi-Echelon Inventory \& Dynamic Replenishment \\
-Group members (name \& ID) & 1. [Name / ID] \quad 2. [Name / ID] \newline 3. [Name / ID] \quad 4. [Name / ID] \\
+Group members (name \& ID) & Agnes Sandrine (M11501806) \newline Luh Putu Intan Saraswati (M11501822)
+\newline Abraham Imanuel (M11415810) \newline Doan Vu Duy Anh (M11401852)
+\newline Lars Abbenseth (M11401849) \newline Vincent Georg Beumers (E11508004) \\
 % Make both links clickable: replace the placeholder with \url{https://...} (hyperref is loaded)
 8-minute demo + presentation & [Paste clickable YouTube / Google Drive / Loom URL, view access enabled] \\
-Code repository & [GitHub URL, or ``Included in ZIP submission''] \\
+Code repository & \url{https://github.com/abrahamimanuel/inventory-management} \\
 \bottomrule
 \end{tabularx}
 \vfill
@@ -75,18 +77,20 @@ A product moves from a factory to a regional warehouse and then to a store. Each
 from the tier above, and every shipment arrives after a random delay. Too much stock ties up capital;
 too little leaves customers without the product. Because each tier reacts to the orders it receives
 rather than to customer demand, small swings at the store grow into large swings at the factory, the
-bullwhip effect~\cite{lee1997}. We train a reinforcement learning (RL) agent to set the daily orders of
-all three tiers and compare it with classical policies tuned on the same cost, for three Walmart products
-from the M5 data~\cite{m5} with \emph{smooth}, \emph{erratic} and \emph{intermittent} daily sales.
+bullwhip effect~\cite{lee1997}. We trained three reinforcement learning (RL) methods to set the daily
+orders of all three tiers and compared them with classical policies tuned on the same cost, for three
+Walmart products from the M5 data~\cite{m5} with \emph{smooth}, \emph{erratic} and \emph{intermittent} sales.
 
-On the held-out test period the PPO agent~\cite{ppo} was cheaper than the best tuned classical policy for
-all three products: by \textbf{10.4\%} for the smooth item, \textbf{5.9\%} for the intermittent item and
-\textbf{42.9\%} for the erratic item, whose test sales fell 42\% below the calibration level: the
-classical policies kept their calibrated stock, while the agent, which watches recent demand, halved it.
-The agent beats tuned \sS{} in 25 of 27 stress scenarios. Decentralized agents that see only their own
-tier lose to \sS{} on two products, but with learned attention messages they come close to the single
-agent on two. We recommend the agent for smooth and erratic items and a tuned base-stock rule for slow,
-intermittent items, where the gain is small and depends on the stock-out penalty.
+On a held-out test period, a single PPO agent~\cite{ppo} that sets the orders of all three tiers was cheaper by
+\textbf{10.4\%} for the smooth item, \textbf{5.9\%} for the intermittent item and \textbf{42.9\%} for the
+erratic item, whose test sales fell 42\% below the calibration level: the classical policies kept their
+calibrated stock, while the agent, which watches recent demand, halved it. Echelon-HAPPO, three agents
+that fine-tune a tuned echelon \sS{} rule~\cite{happo,liu2025}, was cheaper by 8.0\%, 29.0\% and
+\textbf{10.3\%} (the best result for the intermittent item), with the smoothest factory orders of the learned methods.
+Agents that see only their own tier but exchange learned messages (MARL + comm.) came within 3\% of PPO
+on the smooth and erratic items but lost to the rule on the intermittent one. PPO and Echelon-HAPPO beat
+the cheapest rule in 23 of 27 stress scenarios. We recommend PPO for smooth and erratic items, and
+Echelon-HAPPO for slow, intermittent items or where the factory needs steady orders.
 
 \subsection{Formal problem}
 Stages $i\in\{0,1,2\}$ are the retailer, warehouse and factory (supplied by an unlimited raw-material
@@ -229,7 +233,7 @@ multiple of $Q_i$ that lifts the position above $s_i$.
 \item \textbf{\sS{} (reorder point, order-up-to):} when $\mathrm{IP}_i\le s_i$, order $S_i-\mathrm{IP}_i$.
 Optimal for a single stage with fixed order costs~\cite{scarf1960} and widely used in practice.
 \end{itemize}
-The baselines are not set by rule of thumb. For each product we tuned all parameters of all three stages
+Instead of using rules of thumb, for each product we tuned all parameters of all three stages
 \emph{jointly} on the total chain cost with Optuna's TPE sampler~\cite{optuna,tpe}: 300 trials per
 policy, each scored on the same 12 random one-year windows of the calibration period with the same
 lead-time draws (common random numbers), so trials differ only by their parameters. \sS{} is searched as
@@ -259,12 +263,12 @@ similar environments, but we built our own to use real M5 demand and random lead
 Policy Optimization~\cite{ppo} from Stable-Baselines3~\cite{sb3}, with a Gaussian policy and separate
 actor and critic networks (Table~\ref{tab:hp}). Every 100,000 steps the current policy was scored on the
 validation period and the best checkpoint kept, which acts as early stopping. The main designs were
-trained with 3 random seeds and all three are reported, not the best one. The full study (90 RL models
+trained with 3 random seeds, and we report all three rather than the best. The full study (90 RL models
 and 18 tuned baselines over three products) ran CPU-only in 6.1 hours on 16 cores, one core per model.
 
 \begin{table}[h]
 \centering\small
-\caption{PPO hyperparameters (shared by all RL variants unless noted). $^\ast$PPO-robust and the
+\caption{PPO hyperparameters (also used by MARL unless noted; Echelon-HAPPO is described in Section~3.6). $^\ast$PPO-robust (Section~4.3) and the
 \sS-pair action design.}
 \label{tab:hp}
 \begin{tabular}{llll}
@@ -305,32 +309,40 @@ quantity is 16\% \emph{worse} than base-stock (fill 72\%), since the network mus
 most days need no order. A penalty on day-to-day order changes did not reliably smooth weekly orders: the
 factory ratio fell for the erratic item (2.3 vs 2.7) but rose for the other two.
 
-\subsection{Robust variant: domain randomization}
-The robust variant (\emph{PPO-robust}) is trained with domain randomization~\cite{domainrand}: at the
-start of each episode, the width of every lead-time range is scaled by a random factor in $[0.5, 2.5]$
-and a disruption probability is drawn from $[0, 0.2]$ (a disrupted shipment arrives 5 to 10 days late).
-It also observes the average of recently realized lead times. For a fair comparison the \sS{} policy was
-retuned under the same randomization (\emph{\sS-robust}).
+\subsection{Multi-agent with communication (MARL + comm.)}
+In practice the three tiers are often separate companies that do not share data. We therefore trained
+one agent per tier with centralized training and decentralized execution (CTDE)~\cite{maddpg}. Each
+tier's actor (2 $\times$ 64, tanh) sees only a local observation of 17 numbers: its own stock, backlog,
+pipeline, amount owed by the stage above, position and last order, the last 7 orders it \emph{received}
+(customer demand for the retailer, the retailer's orders for the warehouse, and so on) and their 28-day
+average, day of week and episode progress. The warehouse and factory never see customer demand. To close
+this gap, in the spirit of CommNet and TarMAC~\cite{commnet,tarmac}, each tier encodes its observation,
+sends a learned message, and reads the other two tiers' messages through 4-head
+attention~\cite{attention} (an agent cannot attend to its own message) before choosing its order-up-to
+target. All tiers share the chain cost as reward, and a critic that sees all tiers is used only during
+training. Unit tests confirm that a tier's action ignores the other tiers' observations. We trained three
+settings (64-number messages with learning rate $3\times10^{-4}$; $10^{-4}$ decaying linearly to
+$10^{-5}$; the same with 16-number messages), 3 seeds each, and validation picked the setting per
+product. The same agents without messages, trained under both learning-rate settings, are the control.
 
-\subsection{Multi-agent variants}
-In practice the three tiers are often separate companies that do not share data. To measure the value of
-that data, we trained a decentralized version using centralized training with decentralized execution
-(CTDE)~\cite{maddpg}. Each tier has its own actor (2 $\times$ 64, tanh) that sees only a local
-observation of 17 numbers: its own stock, backlog, pipeline, amount owed by the stage above, position and
-last order, the last 7 orders it \emph{received} (customer demand for the retailer, the retailer's orders
-for the warehouse, and so on) and their 28-day average, day of week and episode progress. The warehouse
-and factory never see customer demand. All tiers share the chain cost as reward, and a critic that sees
-all tiers is used only during training. Unit tests confirm that tier $i$'s action does not change when
-another tier's observation changes.
-
-We then tested whether the tiers can close the information gap by talking. In the communication variant,
-in the spirit of CommNet and TarMAC~\cite{commnet,tarmac}, each tier encodes its observation, sends a
-message, and reads the other two tiers' messages through 4-head attention~\cite{attention} (an agent
-cannot attend to its own message) before choosing its target. We trained three settings (64-number
-messages with learning rate $3\times10^{-4}$; $10^{-4}$ decaying linearly to $10^{-5}$; the same with
-16-number messages), 3 seeds each, and validation picked the setting per product. As a control, the
-no-communication version was also retrained with the decaying learning rate, so both designs were
-trained under both learning-rate settings.
+\subsection{Echelon-HAPPO: agents that fine-tune a tuned rule}
+The third method keeps a classical rule underneath. Its anchor is an \emph{echelon} \sS{} rule: each
+tier compares its echelon position $\mathrm{IP}^e_i$ (its own position plus all stock downstream) with a
+reorder point $s_i$, so the factory reacts to the store's shelf and not only to the warehouse's
+orders~\cite{clark1960}. When $\mathrm{IP}^e_i\le s_i$ the tier orders $Q_i+\alpha_i(s_i-\mathrm{IP}^e_i)$;
+the anchor uses $\alpha_i=1$, an \sS{} rule with $S_i=s_i+Q_i$. Textbook values (safety stock at the
+retailer's critical ratio, EOQ batches) were scaled per tier by multipliers tuned on calibration cost.
+One agent per tier, each with its own actor, sees the whole chain (23 numbers per tier: stock, backlog,
+open orders, gaps to the local and echelon reorder points, units arriving in the next 1, 2 and 3 days,
+recent orders, weekday, SNAP and event flags) and outputs corrections to $s_i$, $Q_i$ and $\alpha_i$.
+With zero corrections it follows the anchor, so learning starts from the rule. Agents act, and are
+trained, only on their order days. Training follows HAPPO~\cite{happo} as applied to inventory by Liu
+et al.~\cite{liu2025}: a shared critic, and actors updated one after another in random order, each
+adjusting for the change the earlier ones just made; agent $i$'s reward is 75\% chain cost and 25\% its
+own tier's cost. Sixteen parallel 180-day episodes run in groups of four that share demand and lead
+times (common random numbers), and a penalty on the distance from the anchor fades to zero. The budget
+is 576,000 simulated days per seed, 3 seeds. The best checkpoint is chosen on the calibration period,
+and the untrained anchor (iteration 0) is one of the candidates, so the method can fall back to the rule.
 
 % ------------------------------------------------------------------ chapter 4
 \section{Experimental Results \& Benchmarking}
@@ -341,7 +353,9 @@ draws); intervals are 95\% confidence intervals of the mean.
 The RL training metric is validation cost (the negative of the reward). On validation the PPO seeds were 15\%, 25\% and 9\% cheaper on average than the best classical
 policy for SKU\_1, SKU\_2 and SKU\_3. Figure~\ref{fig:train} shows that PPO passed tuned \sS{} within
 0.2M steps for every product. On the test period (Table~\ref{tab:main}) PPO is the
-cheapest policy for the smooth and intermittent items and within 2\% of the cheapest for the erratic one.
+cheapest policy for the smooth item and within 2\% of the cheapest for the erratic one, and
+Echelon-HAPPO is the cheapest for the intermittent item. All three learned methods beat the best rule on
+the smooth and erratic items.
 
 \begin{figure}[!b]
 \centering
@@ -365,19 +379,16 @@ arrives. Best per product in bold. Costs are not comparable across products (Sec
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
 Policy & Cost & $\Delta$ & Fill & Cost & $\Delta$ & Fill & Cost & $\Delta$ & Fill \\
 \midrule
-Pass-through       & 16.10 & $+61.4\%$ & 100.0\% & 54.78 & $+1.8\%$  & 100.0\% & 3.57 & $+1.4\%$  & 98.1\% \\
 Base-stock         & 11.13 & $+11.5\%$ & 92.4\%  & 62.36 & $+15.9\%$ & 100.0\% & 3.52 & ref.      & 94.5\% \\
 \sQ                & 9.98  & ref.      & 92.9\%  & 53.82 & ref.      & 100.0\% & 3.76 & $+6.7\%$  & 91.6\% \\
 \sS                & 10.04 & $+0.7\%$  & 94.7\%  & 55.39 & $+2.9\%$  & 100.0\% & 3.54 & $+0.6\%$  & 94.9\% \\
-\sS-robust         & 13.70 & $+37.4\%$ & 99.9\%  & 71.45 & $+32.8\%$ & 100.0\% & 4.73 & $+34.5\%$ & 99.7\% \\
 \midrule
 \rowcolor{best}
-PPO (single agent) & \textbf{8.94} & $\mathbf{-10.4\%}$ & 93.5\% & 30.73 & $-42.9\%$ & 99.0\% & \textbf{3.31} & $\mathbf{-5.9\%}$ & 93.5\% \\
-PPO-robust         & 10.78 & $+8.1\%$  & 98.4\%  & 45.97 & $-14.6\%$ & 99.9\%  & 4.27 & $+21.3\%$ & 98.1\% \\
-MARL (local info)  & 10.66 & $+6.9\%$  & 89.6\%  & 38.68 & $-28.1\%$ & 98.7\%  & 3.82 & $+8.6\%$  & 97.2\% \\
+PPO (single agent) & \textbf{8.94} & $\mathbf{-10.4\%}$ & 93.5\% & 30.73 & $-42.9\%$ & 99.0\% & 3.31 & $-5.9\%$ & 93.5\% \\
 MARL + comm.       & 9.22  & $-7.6\%$  & 90.3\%  & \textbf{30.22} & $\mathbf{-43.8\%}$ & 99.3\% & 3.74 & $+6.2\%$ & 97.1\% \\
+Echelon-HAPPO      & 9.18  & $-8.0\%$  & 91.2\%  & 38.23 & $-29.0\%$ & 99.7\%  & \textbf{3.16} & $\mathbf{-10.3\%}$ & 90.5\% \\
 \midrule
-PPO interval       & \multicolumn{3}{l}{$\pm$0.06} & \multicolumn{3}{l}{$\pm$0.31} & \multicolumn{3}{l}{$\pm$0.03} \\
+95\% interval, PPO & \multicolumn{3}{l}{$\pm$0.06} & \multicolumn{3}{l}{$\pm$0.31} & \multicolumn{3}{l}{$\pm$0.03} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -389,12 +400,21 @@ backlog. Average stock across the chain falls by 25\% for SKU\_1 (44.6 to 33.3 u
 SKU\_2 the chain holds 151 units instead of 310 ($-51\%$). With test demand at 6.0 units a day, the
 calibrated \sS{} policy carries about 52 days of demand (fill 100.0\%); PPO carries 25 days (fill
 99.0\%). The classical parameters are fixed in days of \emph{calibration} demand, so their stock did not
-follow the 42\% drop, while PPO's targets moved with observed demand. Part of the gap is therefore the value of adapting, not of better control in a stable regime;
-on validation, where the level matched calibration, the gap was 25\% rather than 43\%.
+follow the 42\% drop, while PPO's targets moved with observed demand. Part of the gap therefore comes
+from adapting to the new level: on validation, where the level matched calibration, the gap was 25\% rather than 43\%. Echelon-HAPPO
+saves in the same way but holds more: 21\% to 36\% less stock than \sS{} (51\% for PPO on the erratic
+item), so it saved 29\% there rather than 43\%.
 
-Lower cost did not mean smoother orders: PPO's weekly factory bullwhip ratio is higher than \sS's for
-SKU\_1 (2.5 vs 1.6) and SKU\_2 (3.5 vs 2.2), lower for SKU\_3 (1.8 vs 2.1); Eq.~(1) does not price it.
-A PPO decision takes about 0.4 ms on one CPU core (0.65 ms multi-agent; 0.01 to 0.04 ms for a rule).
+\textbf{Why the cheapest policy swings the most.} PPO's weekly factory bullwhip ratio is 2.5, 3.5 and 1.8,
+against 1.6, 2.2 and 2.1 for \sS. Holding is almost all of the cost (96\% of the best rule's cost on the
+erratic item), so PPO stays lean by moving its targets with recent demand. A tier's order is the demand
+it saw plus the change in its target, so rises are amplified, falls deepened, and each tier passes the
+swing upward~\cite{lee1997}: for the erratic item the ratio grows from 1.65 at the store to 2.56 and
+3.48 upstream. Eq.~(1) does not price this (no capacity limit, no cost for changing output), and PPO
+trades 1.1 thousand units of extra backlog for 24.5 thousand less holding. Echelon-HAPPO has the lowest
+factory ratio of the learned methods (1.7, 2.1, 1.6, close to \sS), MARL + comm. the highest (2.5, 4.1,
+2.1). If output changes carry a real cost, it belongs in Eq.~(1), and PPO's lead would shrink. A PPO
+decision takes about 0.4 ms on one CPU core (0.65 ms multi-agent; 0.01 to 0.04 ms for a rule).
 
 \subsection{Sensitivity to the stock-out penalty}\label{sec:sweep}
 \begin{table}[h]
@@ -427,28 +447,31 @@ Table~\ref{tab:stress} runs the frozen policies, without retuning or retraining,
 
 \begin{table}[h]
 \centering\small
-\caption{Stress tests on the test period: total cost indexed to \sS{} = 100 in each scenario (lower is
-better; 20 lead-time draws). Values above 100 in bold.}
+\caption{Stress tests on the test period: cost relative to the cheapest of the three tuned rules in each
+scenario (\%, negative = cheaper; 20 lead-time draws). Losses in bold. P = PPO, M = MARL + comm.,
+H = Echelon-HAPPO.}
 \label{tab:stress}
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{lrrrrrr}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lrrrrrrrrr}
 \toprule
- & \multicolumn{2}{c}{SKU\_1 smooth} & \multicolumn{2}{c}{SKU\_2 erratic} & \multicolumn{2}{c}{SKU\_3 intermittent} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
-Scenario & PPO & PPO-robust & PPO & PPO-robust & PPO & PPO-robust \\
+ & \multicolumn{3}{c}{SKU\_1 smooth} & \multicolumn{3}{c}{SKU\_2 erratic} & \multicolumn{3}{c}{SKU\_3 intermittent} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Scenario & P & M & H & P & M & H & P & M & H \\
 \midrule
-\multicolumn{7}{l}{\emph{Lead time}} \\
-Deterministic (mean)       & 90.8  & \textbf{114.3} & 54.9  & 84.1  & 95.0 & \textbf{125.1} \\
-Default (as trained)       & 89.1  & \textbf{107.4} & 55.5  & 83.2  & 94.1 & \textbf{121.0} \\
-High variance$^{a}$        & 95.3  & 71.2           & 59.7  & 89.7  & 92.6 & 89.6 \\
-Disruptions 5\%$^{b}$      & 93.9  & \textbf{104.5} & 57.0  & 83.6  & 91.4 & \textbf{113.5} \\
-Disruptions 15\%$^{b}$     & \textbf{104.4} & 83.4  & 62.3  & 86.4  & 88.1 & 89.8 \\
+\multicolumn{10}{l}{\emph{Lead time}} \\
+Deterministic (mean)   & $-8.6$ & $-5.6$ & $-9.7$ & $-43.4$ & $-43.1$ & $-29.3$ & $-4.8$ & \textbf{+7.5} & $-10.9$ \\
+Default (as trained)   & $-10.7$ & $-8.3$ & $-7.6$ & $-42.9$ & $-43.8$ & $-28.8$ & $-5.6$ & \textbf{+6.3} & $-10.2$ \\
+High variance$^{a}$    & $-4.7$ & \textbf{+3.7} & \textbf{+0.5} & $-38.6$ & $-36.0$ & $-28.3$ & \textbf{+8.4} & \textbf{+9.7} & \textbf{+11.7} \\
+Disruptions 5\%$^{b}$  & $-6.1$ & $-0.3$ & $-0.6$ & $-41.3$ & $-41.7$ & $-29.0$ & $-3.8$ & \textbf{+5.5} & $-7.0$ \\
+Disruptions 15\%$^{b}$ & \textbf{+4.4} & \textbf{+13.3} & \textbf{+12.4} & $-36.4$ & $-38.0$ & $-29.2$ & \textbf{+6.3} & \textbf{+8.0} & \textbf{+8.9} \\
 \midrule
-\multicolumn{7}{l}{\emph{Demand}} \\
-Promotion spikes$^{c}$     & 91.4  & 99.2           & 59.5  & 85.3  & 89.2 & \textbf{106.8} \\
-+30\% level shift          & 89.5  & 97.4           & 58.2  & 84.1  & 90.3 & \textbf{111.5} \\
-Extra noise$^{d}$          & 85.4  & 93.9           & 60.1  & 85.1  & 91.5 & \textbf{115.0} \\
-Unseen product$^{e}$       & 71.3  & 84.0           & \textbf{103.0} & \textbf{109.1} & 92.1 & \textbf{119.2} \\
+\multicolumn{10}{l}{\emph{Demand}} \\
+Promotion spikes$^{c}$ & $-8.6$ & $-5.0$ & $-0.9$ & $-39.1$ & $-40.6$ & $-28.0$ & $-3.5$ & \textbf{+3.7} & $-4.8$ \\
++30\% level shift      & $-10.5$ & $-4.8$ & $-1.3$ & $-39.1$ & $-39.3$ & $-28.5$ & $-5.2$ & \textbf{+2.4} & $-4.1$ \\
+Extra noise$^{d}$      & $-13.9$ & $-9.4$ & $-7.1$ & $-38.1$ & $-39.3$ & $-28.1$ & $-6.6$ & \textbf{+2.9} & $-7.8$ \\
+Unseen product$^{e}$   & $-27.4$ & $-29.7$ & $-17.0$ & \textbf{+9.6} & \textbf{+4.4} & $-20.9$ & $-7.9$ & $-0.8$ & $-8.6$ \\
+\midrule
+Wins (of 9)            & 8 & 7 & 7 & 8 & 8 & 9 & 7 & 1 & 7 \\
 \bottomrule
 \end{tabular}\\[2pt]
 \parbox{0.92\textwidth}{\footnotesize $^{a}$Lead times $\mathcal{U}\{1,5\},\mathcal{U}\{1,8\},\mathcal{U}\{2,12\}$.
@@ -457,62 +480,41 @@ multiplicative noise, $\sigma=0.3$. $^{e}$The next study product (SKU\_1 runs on
 SKU\_3's, SKU\_3 on SKU\_1's), scaled by that product's calibration mean, never seen in training or tuning.}
 \end{table}
 
-PPO stays cheaper than \sS{} in 25 of the 27 product-scenario pairs. It transfers to an unseen product
-in two of three cases, but the erratic-item agent does \emph{not} transfer to the intermittent item
-(3\% worse), as expected for a policy that never saw weeks of mostly zero sales.
+PPO and Echelon-HAPPO are cheaper than the best rule in 23 of the 27 product-scenario pairs, MARL + comm.
+in 16 (1 of 9 on the intermittent item). The erratic-item PPO agent does \emph{not} transfer to the intermittent item (10\% worse), as expected for a
+policy that never saw weeks of mostly zero sales; Echelon-HAPPO, anchored on a rule, transfers in all
+three cases.
 
-Supply shocks remain the weak point. With wider lead-time ranges PPO is still cheaper than \sS, but every
-policy's fill rate collapses (SKU\_1: PPO 67\%, \sS{} 74\%), and
-under 15\% disruptions the smooth-item agent costs 4\% more than \sS. PPO-robust is the best policy for
-the smooth item in both of these scenarios (71.2 and 83.4) with a fill rate of 93\% to 95\%, but in normal
-operation it costs 7\% and 21\% more than \sS{} for the smooth and intermittent items: insurance, worth
-running only when supply is unreliable. For the intermittent item base-stock was cheapest under 15\%
-disruptions (82.9).
+Supply shocks remain the weak point. Seven of the eight losses of PPO and Echelon-HAPPO come from wider
+lead-time ranges or 15\% disruptions (up to 12\% worse than the rule). A PPO variant trained with domain
+randomization~\cite{domainrand} (lead-time ranges scaled by up to 2.5, disruptions up to 20\%;
+\emph{PPO-robust}) is 29\% and 17\% cheaper than the best rule in these two scenarios for the smooth item,
+but pays for that insurance in normal operation and wins only 14 of 27.
 
-\subsection{Single agent vs multi-agent: the value of information}
-\begin{table}[h]
-\centering\small
-\caption{Top: test cost (thousand cost units) with the range of the 3 training-seed means. Bottom:
-validation cost of the decentralized designs under matched learning-rate settings (relative to
-no communication at $3\times10^{-4}$); bold = chosen by validation.}
-\label{tab:marl}
-\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lrrr}
-\toprule
-Policy (information used) & SKU\_1 smooth & SKU\_2 erratic & SKU\_3 intermittent \\
-\midrule
-\sS{} (local, rule)   & 10.04 & 55.39 & 3.54 \\
-MARL (local)          & 10.66 (10.02 to 11.22) & 38.68 (37.88 to 39.11) & 3.82 (3.75 to 3.94) \\
-MARL + comm. (local + msg.) & 9.22 (9.14 to 9.30)    & 30.22 (29.70 to 30.86) & 3.74 (3.60 to 3.99) \\
-PPO (full chain)      & 8.94 (8.80 to 9.10)    & 30.73 (29.40 to 32.16) & 3.31 (3.20 to 3.45) \\
-\midrule
-No comm., lr $3\!\times\!10^{-4}$ / decay & 100 / 97.7 & 100 / 102.2 & 100 / 107.0 \\
-Comm., lr $3\!\times\!10^{-4}$ / decay & 91.2 / \textbf{86.0} & 89.3 / \textbf{86.3} & \textbf{86.0} / 101.3 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-With local information only, learned agents beat \sS{} only for the erratic item (68\% of PPO's
-saving, Table~\ref{tab:marl}). For the other two products they are 6\% and 8\% more
-expensive than the rule: without customer demand in view, upstream tiers react to lumpy retailer orders.
-Learned messages close most of the gap: the agents come within about 3\% of PPO for the smooth item and
-are 1.6\% cheaper than PPO for the erratic item. Communication won on validation under both learning rates for all products, so the gain is not a
-tuning artefact. The attention weights show what is sent: for the erratic item the
+\subsection{The value of information}
+The three learned methods differ in what each tier sees. Without messages, agents that see only their
+own tier beat \sS{} only for the erratic item, and were 6\% and 8\% more expensive for the other two:
+without customer demand in view, upstream tiers react to lumpy retailer orders. Learned messages are worth
+2 to 16 points of cost: MARL + comm. comes within 3\% of PPO for the smooth item and is 1.6\% cheaper for
+the erratic item. Communication won on validation under both learning-rate settings for all products, so
+the gain does not come from tuning. The attention weights show what is sent: for the erratic item the
 warehouse and the factory put 63\% and 57\% of their attention on the retailer, the only tier that sees
-customer demand. For the intermittent item messages help least (2\% cheaper than plain MARL, 13\% above
-PPO on test).
+customer demand. For the intermittent item messages help least, and MARL + comm. stays 6\% above the
+best rule. There, Echelon-HAPPO, whose agents see the whole chain and the stock arriving in the next
+three days, is the cheapest method.
 
 % ------------------------------------------------------------------ chapter 5
 \section{Managerial Implications \& Limitations}
 
 \subsection{What the result means for an operations manager}
-The value of the agent depends on the demand pattern. For the smooth item it runs the same chain for
+How much the agent is worth depends on the demand pattern. For the smooth item it runs the same chain for
 10.4\% less with 25\% less stock and the same service. For the erratic item it does what a planner
 would do if they re-tuned the rules every week: when demand fell by 42\% it halved the chain's stock
-while still serving 99\% of demand, and this cut cost by 43\%. For the slow, intermittent item the gain
-is 6\% and disappears when stock-outs are priced at 20 times the holding cost or more. Per product the
+while still serving 99\% of demand, and this cut cost by 43\%. For the slow, intermittent item PPO gains
+6\%, which disappears when stock-outs are priced at 20 times the holding cost or more; Echelon-HAPPO,
+which refines a tuned rule instead of replacing it, gains 10\% and keeps the rule as a fallback. Per product the
 absolute amounts are small; the business case rests on applying the same method across a category,
-where lower stock adds up to working capital and storage space. Compute is not a cost driver: one model
+where lower stock adds up to working capital and storage space. Compute costs little. One model
 trains in about half an hour on a single CPU core and decides in under a millisecond.
 
 \textbf{Which policy to run when.}
@@ -523,15 +525,15 @@ Situation & Recommended policy \\
 \midrule
 Smooth or erratic demand, reliable supply & PPO: 9\% to 46\% cheaper than the best tuned rule at every stock-out penalty tested \\
 Demand level drifting & PPO; a fixed rule needs frequent retuning to keep up \\
-Slow, intermittent item & Tuned base-stock: PPO's gain is 6\% at best and not robust to the penalty \\
-Lead times spreading or many late shipments & PPO-robust for the smooth item; base-stock for the intermittent item \\
+Slow, intermittent item & Echelon-HAPPO: 10\% cheaper, wins 7 of 9 stress scenarios, keeps the tuned rule as fallback \\
+Lead times spreading or many late shipments & The tuned rule, switched in by a lead-time monitor (Section~5.2) \\
 Tiers owned by different firms & MARL with learned messages: within 3\% of PPO on two of three products \\
-Smooth upstream production is a hard requirement & Price it in Eq.~(1) or use \sQ; PPO does not reduce weekly bullwhip \\
+Smooth upstream production is a hard requirement & Echelon-HAPPO (lowest bullwhip of the learned methods), or price smoothing in Eq.~(1) \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\textbf{Share information, or let the tiers talk.} The multi-agent results separate two levers.
+\textbf{Share information, or let the tiers talk.} The multi-agent results separate learning from information.
 Learning on local data alone is not enough: independent agents lost to a tuned rule on two of three
 products. Giving each tier a view of customer demand, either through a shared view of the chain (PPO) or
 through a learned message channel, recovered almost all of the saving on the smooth and erratic items.
@@ -542,40 +544,43 @@ before investing in more sophisticated decentralized AI.
 \begin{enumerate}
 \item \textbf{Calibrate.} Replace the assumed lead-time ranges and cost ratios with values estimated from
 the company's ERP shipment records and finance data, and retrain (about half an hour per product).
-\item \textbf{Segment.} Classify products by ADI and CV$^2$ as in Section~2.1; start with smooth and
-erratic items and leave intermittent items on tuned rules.
+\item \textbf{Segment.} Classify products by ADI and CV$^2$ as in Section~2.1; run PPO on smooth and
+erratic items and Echelon-HAPPO on intermittent items.
 \item \textbf{Shadow mode, 2 to 3 months.} The agent proposes daily targets next to the current policy;
 planners compare both on simulated cost without acting on them.
 \item \textbf{Guarded pilot.} Run the agent on one category with a lead-time monitor: if the realized
-lead-time spread or disruption rate leaves the training range, switch automatically to PPO-robust or the
-tuned rule.
+lead-time spread or disruption rate leaves the training range, switch automatically to the tuned rule.
 \item \textbf{Scale and retrain.} Retrain monthly on a rolling window and track the validation cost
 against the classical policy as a standing benchmark.
 \end{enumerate}
 
 \subsection{Failure modes, limitations and guardrails}
 \begin{itemize}
-\item \textbf{Stock-out gaps in the data.} Twenty zero-sales runs are too long to be chance, up to 72 days
+\item The data contain stock-out gaps: twenty zero-sales runs are too long to be chance, up to 72 days
 for SKU\_2 and 95 days for SKU\_3. We used the data as recorded, so these weeks count as zero demand.
 This understates true demand and teaches every policy that demand can vanish for weeks. A production
 system should flag such runs and treat them as censored demand.
-\item \textbf{One demand shift drives the largest result.} The 43\% saving on the erratic item depends on
+\item One demand shift drives the largest result. The 43\% saving on the erratic item depends on
 a 42\% drop in test demand that the static rules were not retuned for. A rule retuned every few months
 would close part of this gap; we did not test that, so the 25\% validation gap is the safer estimate
 for a stable regime.
-\item \textbf{Unreliable supply.} With wider lead-time ranges the agent's fill rate falls to 67\% to 70\%
-for SKU\_1 and SKU\_3 (the rules fall to about 74\%), and the smooth-item agent costs 4\% more than \sS{} under 15\% disruptions. This
+\item Supply shocks hurt the agents. With wider lead-time ranges the agent's fill rate falls to 67\% to 70\%
+for SKU\_1 and SKU\_3 (the rules fall to about 74\%), and under 15\% disruptions PPO and Echelon-HAPPO
+cost 4\% and 12\% more than the best rule for the smooth item. This
 is the reason for the monitor above.
-\item \textbf{More order variability upstream} for two of three products (weekly factory ratio 2.5 vs
-1.6 and 3.5 vs 2.2 against \sS). A naive smoothing penalty did not fix this (Section~\ref{sec:abl}); smoothing
-needs its own cost term or a constraint.
-\item \textbf{Model simplifications.} Three products from one store, each run independently on a serial
+\item PPO and MARL make upstream orders more variable (weekly factory ratio up to 3.5 and 4.1, against
+2.2 for \sS). This comes from moving targets with demand (Section~4.1), which Eq.~(1) does not
+price. A naive smoothing penalty did not fix it (Section~\ref{sec:abl}); smoothing needs its own cost
+term or a constraint, or Echelon-HAPPO, which stays near the rule's level.
+\item Echelon-HAPPO was tested less: it ran at the default stock-out penalty only, and its
+checkpoints were chosen on the calibration period rather than on validation.
+\item The model is simplified: three products from one store, each run independently on a serial
 chain; uniform lead times; backlog instead of lost sales; stylized costs with the fixed order cost scaled
 by volume. Results should be read as relative, not as forecasts of savings in currency.
-\item \textbf{Service-level contracts.} PPO trades fill rate for cost. If a contract requires, say, 98\%,
+\item PPO trades fill rate for cost. If a contract requires, say, 98\%,
 that target has to enter training as a constraint instead of being left to the cost weights.
-\item \textbf{Guardrails.} The agent outputs a target stock level in days of demand, a quantity planners
-already reason about, so every decision can be inspected. Orders are hard-capped, planners keep approval
+\item Planners can inspect every decision: the agent outputs a target stock level in days of demand, a
+quantity they already reason about. Orders are hard-capped, planners keep approval
 rights for orders above a set size, and all decisions are logged. M5 is aggregated store-level data with
 no personal information.
 \end{itemize}
@@ -583,15 +588,16 @@ no personal information.
 % ------------------------------------------------------------------ chapter 6
 \section{Conclusion}
 We framed three-tier replenishment as a cost-minimization problem, built a tested simulation, and compared
-PPO with classical policies whose parameters were tuned jointly on the same objective, for a smooth, an
-erratic and an intermittent Walmart product. On held-out data the agent was cheaper for all three:
-10.4\%, 42.9\% and 5.9\%. It achieves this by holding less stock, mostly upstream, and by moving its
-targets with observed demand, which is worth most when demand drifts, as it did for the erratic item. It
-kept its advantage across stock-out penalties and in 25 of 27 stress scenarios, but lower cost did not
-mean less bullwhip, and for the intermittent item the advantage is too small and too sensitive to the
-penalty to justify replacing a tuned base-stock rule. Decentralized agents need to share information:
-on local data alone they lost to the rule on two products, and with learned messages they came close to
-the single agent on two.
+three learned methods with classical policies whose parameters were tuned jointly on the same objective,
+for a smooth, an erratic and an intermittent Walmart product. On held-out data PPO was cheaper for all
+three: 10.4\%, 42.9\% and 5.9\%. It holds less stock, mostly upstream, and moves its targets with
+observed demand, which is worth most when demand drifts, as it did for the erratic item. The same
+behaviour raises its factory bullwhip, which our cost does not price. Echelon-HAPPO, which fine-tunes a
+tuned echelon rule, saved 8.0\%, 29.0\% and 10.3\% with the smoothest factory orders of the learned
+methods, and is our choice for intermittent items. Both beat the cheapest rule in 23 of 27 stress
+scenarios; supply shocks are their main weakness. Decentralized agents need to share information: on
+local data alone they lost to the rule on two products, and with learned messages they came within 3\%
+of the single agent on two.
 
 Future work: estimating true demand during stock-out gaps; testing against rules retuned on a rolling
 window; multiple products sharing warehouse and truck capacity; lost sales instead of backlog; lead-time
@@ -651,6 +657,12 @@ multi-echelon problems,'' \emph{Manufacturing \& Service Operations Management},
 pp. 1349-1368, 2022.
 \bibitem{orgym} C. D. Hubbs, H. D. Perez, O. Sarwar, N. V. Sahinidis, I. E. Grossmann, and J. M. Wassick,
 ``OR-Gym: A reinforcement learning library for operations research problems,'' arXiv:2008.06319, 2020.
+\bibitem{happo} J. G. Kuba, R. Chen, M. Wen, Y. Wen, F. Sun, J. Wang, and Y. Yang, ``Trust region policy
+optimisation in multi-agent reinforcement learning,'' in \emph{International Conference on Learning
+Representations (ICLR)}, 2022.
+\bibitem{liu2025} X. Liu, M. Hu, Y. Peng, and Y. Yang, ``Multi-agent deep reinforcement learning for
+multi-echelon inventory management,'' \emph{Production and Operations Management}, 2025,
+doi:10.1177/10591478241305863.
 \end{thebibliography}
 
 % ------------------------------------------------------------------ appendix
@@ -661,22 +673,15 @@ pp. 1349-1368, 2022.
 \toprule
 Member name \& ID & Primary role & Specific technical \& report deliverables owned & Demo speaking part & Contribution \\
 \midrule
-Member 1: [Name / ID] & Project lead \& operations modeling & Cost function and constraints (Ch.~1), cost-unit
-calibration, classical baselines and Optuna tuning, managerial analysis and roadmap (Ch.~5) &
-Problem \& context; managerial takeaways (2.0 min) & 25\% \\
-Member 2: [Name / ID] & Data engineering \& EDA lead & M5 ingestion and product selection, time-based split
-and leakage safeguards, EDA figures, stress-test scenarios (Ch.~2) & Dataset \& pipeline (1.5 min) & 25\% \\
-Member 3: [Name / ID] & AI architecture \& training lead & Gymnasium environment and tests, PPO design and
-ablations, robust PPO, multi-agent and attention-communication variants (Ch.~3) & AI model \& live demo
-(2.5 min) & 25\% \\
-Member 4: [Name / ID] & Evaluation, demo \& visualization lead & Benchmark and sensitivity scripts, cost sweep,
-charts, Streamlit demo, results and conclusion (Ch.~4 \& 6) & Results \& benchmarking (2.0 min) & 25\% \\
+Agnes Sandrine (M11501806) & Classical baselines & Experiments with the classical rules (base-stock, \sQ, \sS); report Ch.~1, executive summary and problem formulation & 1. Problem \& context (1.5 min) & 16.7\% \\
+Luh Putu Intan Saraswati (M11501822) & Classical baselines & Experiments with the classical rules (base-stock, \sQ, \sS); report Ch.~2, dataset and exploratory analysis & 2. Methodology (2.0 min) & 16.7\% \\
+Abraham Imanuel (M11415810) & Single-agent RL & Experiments with the single agent (PPO); report Ch.~3, baseline and AI methodology & 3. Live demo (2.5 min) & 16.7\% \\
+Doan Vu Duy Anh (M11401852) & Single-agent RL & Experiments with the single agent (PPO); report Ch.~4, experimental results and benchmarking & 4. Results \& trade-offs (1.5 min) & 16.7\% \\
+Lars Abbenseth (M11401849) & Multi-agent RL & Experiments with the multi-agent methods; report Ch.~5, managerial implications and limitations & 5. Recommendations (0.25 min) & 16.7\% \\
+Vincent Georg Beumers (E11508004) & Multi-agent RL & Experiments with the multi-agent methods; report Ch.~6, conclusion & 6. Conclusion (0.25 min) & 16.7\% \\
 \midrule
-\multicolumn{4}{r}{Total} & 100\% \\
+\multicolumn{4}{r}{Total (equal shares, rounded)} & 100\% \\
 \bottomrule
 \end{tabularx}
-
-\vspace{6pt}
-All members confirm this distribution: \quad [Signature 1] \quad [Signature 2] \quad [Signature 3] \quad [Signature 4]
 
 \end{document}

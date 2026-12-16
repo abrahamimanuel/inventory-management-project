@@ -1,7 +1,7 @@
-"""Build report/main.docx from report/main.tex, so the Word and PDF versions share one source.
+"""Build report/group5_report.docx from report/group5_report.tex, so the Word and PDF versions share one source.
 
 Steps
-1. Rewrite main.tex into a pandoc-friendly LaTeX file: "Chapter N:" headings, numbered
+1. Rewrite group5_report.tex into a pandoc-friendly LaTeX file: "Chapter N:" headings, numbered
    citations [n] and Table/Figure numbers resolved, custom column types simplified.
 2. pandoc -> .docx (the cost function becomes a native, editable Word equation).
 3. python-docx post-processing to the brief's format: A4, 0.8 in margins, Times New Roman
@@ -26,7 +26,7 @@ from docx.oxml.ns import qn
 from docx.shared import Inches, Pt, RGBColor
 
 HERE = Path(__file__).resolve().parent
-SRC, TMP, OUT = HERE / "main.tex", HERE / "_docx_build.tex", HERE / "main.docx"
+SRC, TMP, OUT = HERE / "group5_report.tex", HERE / "_docx_build.tex", HERE / "group5_report.docx"
 FONT = "Times New Roman"
 HIGHLIGHT = "E8F1FC"  # same pale blue as the PDF's highlighted rows
 

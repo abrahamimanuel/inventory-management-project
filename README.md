@@ -153,7 +153,7 @@ The steps, in order:
 | `validation` | picks the communication variant and runs the matched learning-rate control, **validation only** | `results/selected_comm.json`, `results/val_*.csv` |
 | `team` | the teammates' methods retrained on our simulator: Anh's PPO and Lars's Echelon-HAPPO (3 seeds each) | `models/ppo_team_anh_seed*/`, `models/team_lars_seed*/` |
 | `test` | the one-time evaluation on the held-out test period: headline, stress tests, cost sweep, ablation, multi-agent, attention, team comparison | `results/test_*.csv`, `results/sensitivity_*.csv`, `results/team_*.csv`, `figures/test_*.png` |
-| `report` (shared) | cross-product figures, then the PDF (if [tectonic](https://tectonic-typesetting.github.io) is installed) and the Word file (if [pandoc](https://pandoc.org) is installed) | `figures/report_cost_index.png`, `figures/report_training_curves.png`, `report/main.pdf`, `report/main.docx` |
+| `report` (shared) | cross-product figures, then the PDF (if [tectonic](https://tectonic-typesetting.github.io) is installed) and the Word file (if [pandoc](https://pandoc.org) is installed) | `figures/report_cost_index.png`, `figures/report_training_curves.png`, `report/group5_report.pdf`, `report/group5_report.docx` |
 
 ### What it runs, step by step
 
@@ -283,8 +283,8 @@ The evaluation scripts also draw their charts into `figures/` (same name as the 
   `results/report_team_comparison_val.csv`.
 - **71.** [src/teammates/stress_team.py](src/teammates/stress_team.py) `--combine` puts the stress results of
   the three products in one table. Writes `results/report_team_stress.csv`.
-- **72.** `tectonic -X compile main.tex`, run inside `report/`, builds `report/main.pdf` (skipped if tectonic is not installed).
-- **73.** [report/build_docx.py](report/build_docx.py) builds `report/main.docx` from the same LaTeX source
+- **72.** `tectonic -X compile group5_report.tex`, run inside `report/`, builds `report/group5_report.pdf` (skipped if tectonic is not installed).
+- **73.** [report/build_docx.py](report/build_docx.py) builds `report/group5_report.docx` from the same LaTeX source
   (skipped if pandoc is not installed).
 
 **Time.** About 49 CPU-hours in total, almost all of it PPO training (30 to 90 minutes per model on

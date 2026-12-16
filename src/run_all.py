@@ -30,7 +30,7 @@ step", explains every job and the files it writes):
                 Echelon-HAPPO): the two teammates' methods retrained on our simulator
   8 test        src/eval/evaluate.py, sensitivity.py, cost_sweep.py, marl_compare.py, attention_map.py,
                 src/teammates/evaluate_team.py
-  9 report      src/eval/report_figure.py, tectonic (report/main.pdf), report/build_docx.py  (shared)
+  9 report      src/eval/report_figure.py, tectonic (report/group5_report.pdf), report/build_docx.py  (shared)
 
 Usage
   python -m src.run_all --list                     # every job, numbered, with its command and status
@@ -229,10 +229,10 @@ def build_stages(skus: list[str]) -> dict[str, tuple[str, bool, list[Job]]]:
                        ["results/report_team_stress.csv"], minutes=1)],
     }
     if shutil.which("tectonic"):
-        shared["report"].append(Job("report_pdf", ["@tectonic", "-X", "compile", "main.tex"],
-                                    ["report/main.pdf"], minutes=1, cwd="report"))
+        shared["report"].append(Job("report_pdf", ["@tectonic", "-X", "compile", "group5_report.tex"],
+                                    ["report/group5_report.pdf"], minutes=1, cwd="report"))
     if shutil.which("pandoc"):
-        shared["report"].append(Job("report_docx", ["report/build_docx.py"], ["report/main.docx"], minutes=1))
+        shared["report"].append(Job("report_docx", ["report/build_docx.py"], ["report/group5_report.docx"], minutes=1))
     per_sku = {s: sku_stages(s) for s in skus}
     return {name: (desc, par, shared[name] if is_shared else [j for s in skus for j in per_sku[s][name]])
             for name, desc, par, is_shared in STAGES}

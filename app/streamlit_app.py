@@ -149,82 +149,33 @@ def scenario_help():
         "trained on (SKU_1 faces SKU_2's demand, SKU_2 faces SKU_3's, SKU_3 faces SKU_1's). Every method is "
         "scaled to the new product's average demand, as a planner would rescale an existing policy. This tests "
         "whether a policy learned the item or learned how to run a chain.\n\n"
-        "Only PPO-robust saw random lead-time spreads and delays during training; no other method in this "
-        "table saw any of these shocks.")
-
-
-@st.dialog("Supplier lead times: what the options mean", width="large")
-def lead_time_help():
-    st.markdown(
-        "Each shipment's delivery time is drawn at random, with every whole number of days in the range "
-        "equally likely.\n\n"
-        "| Link | Default (as trained) | Deterministic | High variance |\n"
-        "|---|---|---|---|\n"
-        "| Warehouse → Store | 1 to 3 days (avg 2) | always 2 | 1 to 5 days (avg 3) |\n"
-        "| Factory → Warehouse | 2 to 5 days (avg 3.5) | always 4 | 1 to 8 days (avg 4.5) |\n"
-        "| Supplier → Factory | 3 to 7 days (avg 5) | always 5 | 2 to 12 days (avg 7) |\n\n"
-        "- **Default (as trained)**: the setting every method was tuned or trained on. The normal case.\n"
-        "- **Deterministic**: no randomness. Each link always takes the middle of its default range "
-        "(3.5 days is rounded to 4). The easy case: it shows how much cost comes from lead-time uncertainty "
-        "alone.\n"
-        "- **High variance**: a stress case. Only the \"-robust\" versions (PPO-robust and (s, S)-robust) saw "
-        "wider lead times during training; the rest never did. The ranges are much wider *and* "
-        "the averages are 1 to 2 days longer, so deliveries are both slower and less predictable. "
-        "The \"High variance\" column on the stress-test tab uses these same ranges.")
+        "No method in this table saw any of these shocks during training or tuning.")
 
 
 @st.dialog("Random seed: what it changes", width="large")
 def seed_help():
     st.markdown(
         "Customer demand is real Walmart sales, so it is the same in every run. What changes from run to run "
-        "is luck in transport: how many days each shipment takes, and (when a disruption is switched on) which "
-        "shipments are hit by a delay. The seed fixes that luck.\n\n"
+        "is luck in transport: how many days each shipment takes. The seed fixes that luck.\n\n"
         "- **Same seed, same settings**: exactly the same result every time, so a run can be repeated or "
         "shown again in a presentation.\n"
         "- **Different seed**: a different draw of delivery times. Costs move a little; if a method only wins "
         "on one seed, the win may be luck.\n"
-        "- Every method starts from the same random sequence. A delay is drawn only when something is shipped, "
-        "so two methods that ship on different days end up with different delays.\n\n"
+        "- Every method starts from the same random sequence. A delivery time is drawn only when "
+        "something is shipped, so two methods that ship on different days end up with different delivery times.\n\n"
         "The seed is used only by the **Live simulation** tab. **Average over seeds** runs seeds 0 to N-1 "
         "itself and reports the mean, which is the fairer comparison. The stress-test tab "
         "uses its own fixed seeds.")
 
 
-@st.dialog("Stress injection: what each option does", width="large")
-def stress_help():
-    st.markdown(
-        "Two shocks you can add on top of the chosen scenario. No method is warned in advance: each one only "
-        "sees the effects as they happen. No method was trained with promotion spikes. Only the \"-robust\" "
-        "versions (PPO-robust and (s, S)-robust) saw random shipment delays during training, with up to 20% "
-        "of shipments delayed; the other methods never saw a delay. Days count from the "
-        "first day of the chosen period. Both shocks apply to the **Live simulation** and **Average over "
-        "seeds** tabs.\n\n"
-        "**Supplier disruption window**\n"
-        "- During the window, each shipment on every link (supplier to factory, factory to warehouse, "
-        "warehouse to store) has a chance of being held up for an extra 5 to 10 days, on top of its normal "
-        "lead time.\n"
-        "- *Disruption starts on day* and *Duration (days)*: when the window opens and how long it stays open. "
-        "Shipments sent inside the window can arrive well after it closes.\n"
-        "- *Share of shipments delayed 5 to 10 days*: the chance that any one shipment is delayed "
-        "(0.6 means 60%).\n"
-        "- Outside the window there are no extra delays (the normal setting has none).\n\n"
-        "**Promotion demand spike**\n"
-        "- Customer demand at the store is multiplied for a few days, as if the item were on promotion. "
-        "The real sales are scaled and rounded, so the day-to-day pattern is kept.\n"
-        "- *Promotion starts on day* and *Promotion length (days)*: when the spike happens and how long it lasts.\n"
-        "- *Demand multiplier*: 2.5 means each promotion day sells 2.5 times its real sales.\n"
-        "- Only the store sees the extra customers. The warehouse and factory see it later, through bigger "
-        "orders from below, which is where the bullwhip effect shows up.")
-
-
 st.sidebar.html("<style>"
-                ".st-key-prod_row,.st-key-lt_row,.st-key-seed_row{gap:0.3rem;margin-top:-0.5rem;margin-bottom:-0.5rem}"
+                ".st-key-prod_row,.st-key-seed_row{gap:0.3rem;margin-top:-0.5rem;margin-bottom:-0.5rem}"
                 ".st-key-prod_row{margin-top:0}"
-                ".st-key-stress_row,.st-key-pol_row{gap:0.3rem;margin-top:1rem}"
+                ".st-key-pol_row{gap:0.3rem;margin-top:1rem}"
                 ".st-key-scen_row{gap:0.3rem}"
-                ".st-key-prod_row p,.st-key-lt_row p,.st-key-seed_row p{margin:0}"
-                ".st-key-prod_info button,.st-key-lt_info button,.st-key-seed_info button,"
-                ".st-key-stress_info button,.st-key-pol_info button,.st-key-scen_info button"
+                ".st-key-prod_row p,.st-key-seed_row p{margin:0}"
+                ".st-key-prod_info button,.st-key-seed_info button,"
+                ".st-key-pol_info button,.st-key-scen_info button"
                 "{min-height:0;height:22px;padding:0 2px}</style>")
 
 
@@ -258,27 +209,16 @@ sku = st.sidebar.selectbox("Product (Walmart M5, store CA_3)", skus, format_func
     label_visibility="collapsed")
 cfg0 = load_config(sku=sku)
 pols = load_policies(sku)
-period = st.sidebar.radio("Period", ["test", "val"], horizontal=True,
-                          format_func=lambda s: {"test": "Test (Aug '15 to May '16)", "val": "Validation"}[s])
-info_label("lt", "Supplier lead times", lead_time_help)
-lt_mode = st.sidebar.selectbox("Supplier lead times", ["Default (as trained)", "Deterministic", "High variance"],
-                               label_visibility="collapsed")
+# The demo always runs on the held-out test period with the default (as trained) lead times.
+lt_mode = "Default (as trained)"
+period = st.sidebar.radio("Period", ["test"], horizontal=True,
+                          format_func=lambda s: {"test": "Test (Aug '15 to May '16)"}[s])
 info_label("seed", "Random seed (lead-time draws)", seed_help)
 seed = st.sidebar.number_input("Random seed (lead-time draws)", 0, 999, 0, label_visibility="collapsed")
 
-info_label("stress", "Stress injection", stress_help, header=True)
-inj_disrupt = st.sidebar.checkbox("Supplier disruption window")
-d_start, d_len, d_prob = 120, 30, 0.6
-if inj_disrupt:
-    d_start = st.sidebar.slider("Disruption starts on day", 0, 300, 120)
-    d_len = st.sidebar.slider("Duration (days)", 5, 90, 30)
-    d_prob = st.sidebar.slider("Share of shipments delayed 5 to 10 days", 0.1, 1.0, 0.6)
-inj_promo = st.sidebar.checkbox("Promotion demand spike")
-p_start, p_len, p_mult = 60, 7, 2.5
-if inj_promo:
-    p_start = st.sidebar.slider("Promotion starts on day", 0, 300, 60)
-    p_len = st.sidebar.slider("Promotion length (days)", 1, 21, 7)
-    p_mult = st.sidebar.slider("Demand multiplier", 1.5, 4.0, 2.5)
+# No ad-hoc shocks in the sidebar: stress is shown only through the fixed scenarios on the "Stress tests" tab.
+inj_disrupt, d_start, d_len, d_prob = False, 120, 30, 0.6
+inj_promo, p_start, p_len, p_mult = False, 60, 7, 2.5
 
 info_label("pol", "Policies", policy_help, header=True)
 default_sel = [p for p in ["(s, S)", "PPO (RL)"] if p in pols]
@@ -303,7 +243,7 @@ forced = (d_start, d_start + d_len, d_prob) if inj_disrupt else None
 st.title("Multi-echelon replenishment: classical policy vs reinforcement learning")
 st.caption("Factory → Warehouse → Retailer, real daily Walmart demand, stochastic supplier lead times. "
            "Cost = holding + backlog/stock-out + fixed ordering.")
-tab_live, tab_avg, tab_stress = st.tabs(["Live simulation", "Average over seeds", "Stress tests (fixed)"])
+tab_live, tab_avg, tab_stress = st.tabs(["Live simulation", "Average over seeds", "Stress tests"])
 CLASSICAL = ["Base-stock", "(s, Q)", "(s, S)"]
 
 
@@ -351,8 +291,8 @@ with tab_avg:
     st.subheader("Every method, averaged over many lead-time draws")
     st.markdown(
         "One simulation run depends on luck: which shipments happen to arrive late. This tab runs each method "
-        "on the first *N* lead-time seeds of the scenario set in the sidebar (product, period, lead times, "
-        "disruption and promotion) and reports the **mean** with a 95% confidence interval. "
+        "on the first *N* lead-time seeds for the product chosen in the sidebar (test period, default lead "
+        "times) and reports the **mean** with a 95% confidence interval. "
         "Learned methods use their first training seed, as in the live simulation.")
     avail = [p for p in pols if p != "Pass-through"]
     ca, cb = st.columns([3, 1])
@@ -445,8 +385,8 @@ with tab_avg:
         with st.expander("Total cost in each seed"):
             st.dataframe(per_seed[stats.index].T.style.format("{:,.0f}"), use_container_width=True)
 
-STRESS_ORDER = ["PPO (RL)", "PPO-robust", "MARL + attention comm", "Echelon-HAPPO", "Echelon (s,S) rule",
-                "PPO (raw quantity)", "(s,S) low-bullwhip rule", "(s,Q) low-bullwhip rule", "Base-stock", "(s, Q)", "(s, S)"]
+# Only the methods shown in the report and presentation.
+STRESS_ORDER = ["PPO (RL)", "MARL + attention comm", "Echelon-HAPPO", "Base-stock", "(s, Q)", "(s, S)"]
 
 
 def short_scenario(label: str) -> str:
@@ -464,7 +404,7 @@ with tab_stress:
         "demand, with every method scaled to its demand level). Each cell is the mean over 20 lead-time seeds "
         "(learned methods: also over their 3 training seeds), compared with the **cheapest of our three tuned "
         "classical rules in that scenario**. Blue = cheaper, red = more expensive. These scenarios are fixed; "
-        "the sidebar's lead-time and stress settings do not change them.")
+        "the sidebar settings do not change them.")
     sf = PROJECT / "results" / "report_team_stress.csv"
     if not sf.exists():
         st.info("Stress results not found yet. Run `python -m src.teammates.stress_team` for each product, "
@@ -522,7 +462,7 @@ with tab_stress:
                 summ.append(r)
             st.dataframe(pd.DataFrame(summ).set_index("Method"), use_container_width=True)
             with st.expander(f"Full numbers for {sku}"):
-                tbl = d[["scenario", "policy", "owner", "total_cost", "cost_vs_best_classical_%", "fill_rate",
+                tbl = d[d["policy"].isin(STRESS_ORDER)][["scenario", "policy", "owner", "total_cost", "cost_vs_best_classical_%", "fill_rate",
                          "bullwhip_weekly_Factory", "best_classical"]].copy()
                 tbl["fill_rate"] = 100 * tbl["fill_rate"]
                 st.dataframe(tbl.style.format({"total_cost": "{:,.0f}", "cost_vs_best_classical_%": "{:+.1f}%",
