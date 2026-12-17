@@ -1,6 +1,6 @@
-"""Who listens to whom? Attention weights of the communicating multi-agent policy (variant A).
+"""Attention weights of the communicating multi-agent policy (variant A): which tier listens to which.
 
-Each tier's agent spreads 100% of its attention over the messages of the OTHER two tiers.
+Each tier's agent spreads 100% of its attention over the messages of the other two tiers.
 We average the weights over every day of the period, over lead-time seeds and over the
 three training seeds, under normal conditions and under 15% supply disruptions.
 

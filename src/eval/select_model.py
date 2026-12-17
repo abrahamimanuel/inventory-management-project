@@ -1,4 +1,4 @@
-"""Pick the main PPO action design using VALIDATION data only (the test split stays untouched).
+"""Pick the main PPO action design using validation data only (the test split stays untouched).
 
 Rule (fixed before looking at results): re-score every trained seed of each candidate
 design on the full validation period with ``eval.n_seeds`` lead-time draws. The design

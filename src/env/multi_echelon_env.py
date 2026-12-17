@@ -39,8 +39,8 @@ class MultiEchelonInvEnv(gym.Env):
         self.demand_series = np.asarray(demand, dtype=np.int64)
         self.dow_series = (np.asarray(dow, dtype=np.int64) if dow is not None
                            else np.arange(len(self.demand_series)) % 7 + 1)
-        # Scale used for normalisation and capacities. Pass the TRAIN mean when
-        # building val/test envs so nothing leaks from the evaluation period.
+        # Scale used for normalisation and capacities. Pass the training-period mean
+        # when building val/test envs so nothing leaks from the evaluation period.
         self.mu = float(demand_mean if demand_mean is not None else self.demand_series.mean())
         self.stage_names = tuple(env_cfg["stage_names"])
         self.n = len(self.stage_names)
@@ -50,9 +50,9 @@ class MultiEchelonInvEnv(gym.Env):
         self.bullwhip_penalty = bullwhip_penalty
         self.obs_lead_time = obs_lead_time      # add recent realised lead times to the observation
         # "global": one centralised observation of the whole chain (single-agent PPO)
-        # "local":  concatenation of one LOCAL block per tier (multi-agent, decentralised
+        # "local":  concatenation of one local block per tier (multi-agent, decentralised
         #           execution). Tier i's block holds only what that tier could know:
-        #           its own stock/backlog/pipeline and the ORDERS IT RECEIVES (the retailer
+        #           its own stock/backlog/pipeline and the orders it receives (the retailer
         #           sees customer demand, the warehouse sees retailer orders, and so on)
         self.obs_mode = obs_mode
         # (start_day, end_day, prob): scripted supplier disruption window (used by the demo)
@@ -130,7 +130,7 @@ class MultiEchelonInvEnv(gym.Env):
         self.last_order = np.zeros(self.n, dtype=np.int64)
         # warm-start demand history with the mean so the first obs is sensible
         self.demand_hist = [int(round(self.mu))] * max(self.k_hist, 28)
-        # orders RECEIVED by each tier (tier 0 receives customer demand)
+        # orders received by each tier (tier 0 receives customer demand)
         self.incoming_hist = [[int(round(self.mu))] * max(self.k_hist, 28) for _ in range(self.n)]
         self.history = {k: [] for k in ("demand", "orders", "shipped", "on_hand", "backlog",
                                         "holding_cost", "backlog_cost", "order_cost", "cost",

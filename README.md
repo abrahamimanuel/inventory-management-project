@@ -1,5 +1,47 @@
 # Multi-Echelon Inventory Replenishment with Reinforcement Learning
 
+## Getting the data
+
+All experiments use the **M5 Forecasting Accuracy** dataset: daily unit sales of Walmart products
+in 10 US stores, January 2011 to May 2016 (Makridakis et al., 2022; licence CC BY 4.0). We use
+three products of store **CA_3**: FOODS_3_097, HOUSEHOLD_1_439 and HOUSEHOLD_1_056.
+
+**Option 1: automatic download (recommended).** After the setup below, run:
+
+```bash
+python -m src.data.download
+```
+
+This downloads the M5 zip (48 MB, no account needed) from the Zenodo mirror, checks its MD5
+checksum, and unpacks the three files we use into `data/raw/m5/`:
+`sales_train_evaluation.csv` (daily sales), `calendar.csv` (dates, events, SNAP days) and
+`sell_prices.csv` (weekly prices).
+
+**Option 2: manual download.** Get the same files from either source and put them in `data/raw/m5/`:
+
+- Zenodo mirror: https://zenodo.org/records/12636070 (file `m5-forecasting-accuracy.zip`, unzip it)
+- Kaggle competition page: https://www.kaggle.com/competitions/m5-forecasting-accuracy/data
+  (needs a Kaggle account and accepting the competition rules)
+
+**What is already in this repository.** The raw M5 files are not committed (the three we use are about
+310 MB unpacked). The data the experiments read is small and is included, so every experiment, the
+notebook and the dashboard run without downloading anything:
+
+| Folder | Contents | How it was made from the raw M5 files |
+|---|---|---|
+| `new_dataset/` | The three selected products, one row per day with the calibration / validation / test label (`final_filtered_dataset.csv`), plus the store ranking and ADI / CV² tables used to choose them | `other_models/Lars Model/src/prepare_data.py` (store with the highest revenue, then the most typical Smooth, Erratic and Intermittent product by ADI and CV² on the calibration period) |
+| `data/processed/` | One file per product: daily demand with weekday, month, event and SNAP flags | `src/data/m5_loader.py`, which joins `new_dataset/` with the M5 calendar |
+
+To rebuild them from the raw data, download it first (Option 1 or 2). Then:
+
+- `data/processed/`: delete the folder and run any experiment; the loader recreates the files.
+- `new_dataset/`: copy the three raw CSV files into `other_models/Lars Model/data/raw/` and run
+  `python "other_models/Lars Model/src/prepare_data.py"`. It writes these files to
+  `other_models/Lars Model/data/processed/`.
+
+The sales values in both folders are identical to the raw M5 sales. See [Data](#data) below for how
+the products were selected and for the train / validation / test dates.
+
 **AI in Industrial Management, Group Project, Option 3**
 
 A 3-tier supply chain (Factory → Warehouse → Retailer) faces real Walmart daily demand

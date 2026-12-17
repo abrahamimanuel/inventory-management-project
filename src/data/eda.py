@@ -1,6 +1,6 @@
 """Exploratory data analysis for Chapter 2: the three study products side by side.
 
-Product choice and every statistic that could steer a design decision use the TRAIN
+Product choice and every statistic that could steer a design decision use the training
 (calibration) period only. The time-series plot shows all periods so readers can see the
 time-based split.
 

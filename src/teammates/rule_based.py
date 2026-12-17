@@ -1,4 +1,4 @@
-"""Intan's rule-based (s,Q) and (s,S) policies, run in OUR simulator.
+"""Low-bullwhip rule-based (s,Q) and (s,S) policies (a team method), run in our simulator.
 
 Source: other_models/Rule_Based_Inventory_Policies/Rule_Based_Inventory_Policies.ipynb.
 The method is kept as written there; only the simulator and its numbers are ours.
@@ -10,7 +10,7 @@ The method is kept as written there; only the simulator and its numbers are ours
      have placed on calibration demand under the same rule (the notebook's replay).
   2. Validation tuning over 51 (lot factor, safety factor) pairs: lot factor scales Q,
      safety factor scales the safety stock. Among the pairs that keep same-day fill >= 95%
-     and order volume within 5% of demand at every stage, pick the LOWEST daily factory
+     and order volume within 5% of demand at every stage, pick the lowest daily factory
      bullwhip (ties: lower cost, then higher fill). If none qualifies, keep the textbook pair.
   3. (s,Q) orders exactly Q when the local inventory position is at or below s, and Q is at
      least floor(mu) + 1. (s,S) orders up to S.

@@ -1,7 +1,7 @@
 """Run the whole project from start to finish: data -> baselines -> training -> selection
 (validation only) -> one-time test evaluation -> report figures and files.
 
-Each job has a fixed list of output files, and a job whose outputs already exist is SKIPPED. So
+Each job has a fixed list of output files, and a job whose outputs already exist is skipped. So
   * the trained models and results shipped with the repo are never overwritten by accident,
   * an interrupted run resumes where it stopped (training jobs count as done only when their
     validation curve reached the full number of steps).
@@ -26,8 +26,8 @@ step", explains every job and the files it writes):
   4 select      src/eval/select_model.py (main design, validation only)
   5 variants    src/rl/train_ppo.py x 22 (robust, cost sweep, multi-agent, communication)
   6 validation  src/eval/evaluate.py, select_comm.py, marl_compare.py, attention_map.py, comm_2x2.py
-  7 team        src/rl/train_ppo.py x 3 (Anh's PPO setup), src/teammates/lars_train.py x 3 (Lars's
-                Echelon-HAPPO): the two teammates' methods retrained on our simulator
+  7 team        src/rl/train_ppo.py x 3 (raw-quantity PPO), src/teammates/lars_train.py x 3
+                (Echelon-HAPPO): the two other team methods, retrained on our simulator
   8 test        src/eval/evaluate.py, sensitivity.py, cost_sweep.py, marl_compare.py, attention_map.py,
                 src/teammates/evaluate_team.py
   9 report      src/eval/report_figure.py, tectonic (report/group5_report.pdf), report/build_docx.py  (shared)

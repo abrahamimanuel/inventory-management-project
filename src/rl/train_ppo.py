@@ -1,7 +1,7 @@
 """Train a PPO replenishment agent on the multi-echelon environment.
 
-Episodes are random 365-day windows from the TRAIN split. Every ``--eval-every``
-steps, the deterministic policy is scored on the full VALIDATION period by total cost
+Episodes are random 365-day windows from the training split. Every ``--eval-every``
+steps, the deterministic policy is scored on the full validation period by total cost
 (what the supply chain actually pays, not the scaled reward), and the best checkpoint
 is saved. This script never reads the test split.
 

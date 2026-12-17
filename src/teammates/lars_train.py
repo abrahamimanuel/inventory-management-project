@@ -1,13 +1,13 @@
-"""Train Lars's Echelon-HAPPO on our simulator, with his own code.
+"""Train Echelon-HAPPO on our simulator, using the method's original code.
 
-His files in other_models/Lars Model/src are loaded unchanged; the module name `environment`
-they import points to src.teammates.lars_env (our simulator behind his interface).
+The files in other_models/Lars Model/src are loaded unchanged; the module name `environment`
+they import points to src.teammates.lars_env (our simulator behind the original interface).
 
 Steps, per product (INV_SKU):
-  --tune      tune his echelon (s,S) anchor rule with his coordinate search on the calibration
-              period (his tune_classical.py, echelon rule only)  -> results/<SKU>/lars_anchor_params.json
-  --seed N    train one seed with his settings (200 iterations x 16 copies x 180 days), keep the
-              best calibration checkpoint                        -> models/<SKU>/team_lars_seedN/
+  --tune      tune the echelon (s,S) anchor rule with the original coordinate search on the
+              calibration period (tune_classical.py, echelon rule only)  -> results/<SKU>/lars_anchor_params.json
+  --seed N    train one seed with the original settings (200 iterations x 16 copies x 180 days),
+              keep the best calibration checkpoint               -> models/<SKU>/team_lars_seedN/
 
 Never reads the validation or test split.
 """
@@ -26,12 +26,12 @@ from src.teammates import lars_env
 from src.utils import MODELS, ROOT, SKU
 
 LARS_SRC = ROOT / "other_models" / "Lars Model" / "src"
-TOTAL_TIMESTEPS = 200 * 16 * 180          # his budget (train.py)
-TUNE_SEEDS = range(100, 105)              # his tuning seeds (tune_classical.py)
+TOTAL_TIMESTEPS = 200 * 16 * 180          # original budget (train.py)
+TUNE_SEEDS = range(100, 105)              # original tuning seeds (tune_classical.py)
 
 
 def load_lars(name: str):
-    """Import one of his source files, with `environment` = our adapter."""
+    """Import one of the original source files, with `environment` = our adapter."""
     sys.modules["environment"] = lars_env
     spec = importlib.util.spec_from_file_location(f"lars_{name}", LARS_SRC / f"{name}.py")
     mod = importlib.util.module_from_spec(spec)
@@ -74,7 +74,7 @@ def train(seed: int):
 
 
 def load_model(path):
-    """His EchelonHAPPO.load (rebuilds the actors and the noise level)."""
+    """The original EchelonHAPPO.load (rebuilds the actors and the noise level)."""
     return load_lars("algorithm").EchelonHAPPO.load(path)
 
 

@@ -1,4 +1,4 @@
-"""Tune the base-stock, (s, Q) and (s, S) parameters by simulation on the TRAIN split (Optuna).
+"""Tune the base-stock, (s, Q) and (s, S) parameters by simulation on the training split (Optuna).
 
 Common random numbers: every trial is scored on the same set of
 (window start, lead-time seed) pairs, so differences between trials come from the

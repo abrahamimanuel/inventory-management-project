@@ -1,13 +1,13 @@
-"""Stress tests for every method: ours and the teammates', frozen, on the TEST period.
+"""Stress tests for every method: ours and the other team methods, frozen, on the test period.
 
 The same nine fixed scenarios as src.eval.sensitivity (lead-time changes, supplier disruptions,
 demand shocks, an unseen product), the same 20 lead-time seeds, no re-tuning or retraining.
 Learned methods: mean over their 3 training seeds. Each scenario is compared with the cheapest
-of our three tuned classical rules (base-stock, (s,Q), (s,S)) IN THAT SCENARIO, the same
+of our three tuned classical rules (base-stock, (s,Q), (s,S)) in that scenario, the same
 reference as the team comparison.
 
 Unseen product: every method is scaled to the new product's mean demand (our rules and the RL
-observations do this through env.mu; Lars's and Intan's unit parameters are scaled the same way).
+observations do this through env.mu; the unit parameters of Echelon-HAPPO and the low-bullwhip rules are scaled the same way).
 
 Writes results/<SKU>/team_stress_test.csv (and _seeds.csv, one row per training seed).
 With --combine: results/report_team_stress.csv (all products).

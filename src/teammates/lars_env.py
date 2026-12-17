@@ -1,26 +1,26 @@
-"""Lars's Echelon-HAPPO on OUR simulator: an adapter with the interface of his environment.py.
+"""Echelon-HAPPO on our simulator: an adapter with the interface of the original environment.py.
 
-His algorithm (other_models/Lars Model/src/algorithm.py) and his classical-rule tuner
+The original algorithm (other_models/Lars Model/src/algorithm.py) and classical-rule tuner
 (classical.py) run unchanged: they import `environment`, and src.teammates.lars_train points
-that name at this module. Only the simulator underneath changes, so his method is scored on
+that name at this module. Only the simulator underneath changes, so the method is scored on
 the same chain, lead times, costs, data split and seeds as every other policy in the study.
 
-What is kept from his design
+Kept from the original design
   * the 23 features per echelon (stock, backlog, open orders, gap to the local and echelon
     reorder point, units arriving in 1/2/3 days, recent orders received, weekday, SNAP,
-    event, product one-hot), scaled by a week of mean demand as he does;
+    event, product one-hot), scaled by a week of mean demand as in the original;
   * the action: per echelon a correction to the reorder point s, the order size Q and the
-    smoothing gain alpha of an ECHELON (s,S) anchor rule; event-driven decisions;
-  * 180-day training episodes, his reward scale and his per-echelon cost for the mixed reward;
-  * checkpoint selection on the whole CALIBRATION period (5 lead-time seeds), as in his code.
+    smoothing gain alpha of an echelon (s,S) anchor rule; event-driven decisions;
+  * 180-day training episodes, the original reward scale and per-echelon cost for the mixed reward;
+  * checkpoint selection on the whole calibration period (5 lead-time seeds), as in the original code.
 
-What follows our simulator instead of his assumptions
+Taken from our simulator instead
   * costs, lead times (1-3, 2-5, 3-7 days), order capacity and the event order in a day;
-  * the textbook anchor values are his formulas with our numbers: z from our retailer
+  * the textbook anchor values use the original formulas with our numbers: z from our retailer
     critical ratio b/(b+h) = 10/11, lead-time means and variances per leg, and Q from the
-    EOQ of our fixed order cost (his ORDER_CYCLE was the EOQ cycle of his own K).
-  * one model per product (his single model saw all three products with a one-hot flag;
-    the flag is kept, it is just constant here).
+    EOQ of our fixed order cost (the original ORDER_CYCLE was the EOQ cycle of its own K).
+  * one model per product (the original single model saw all three products with a one-hot
+    flag; the flag is kept, it is just constant here).
 """
 from __future__ import annotations
 
@@ -56,7 +56,7 @@ def anchor_file(sku: str):
 
 
 class SupplyChain:
-    """His SupplyChain interface on top of src.env.MultiEchelonInvEnv.
+    """The original SupplyChain interface on top of src.env.MultiEchelonInvEnv.
 
     env: wrap an existing environment (used for evaluation in our harness) instead of
     building one. window: days per episode (default 180 random days on Calibration,
@@ -78,7 +78,7 @@ class SupplyChain:
         self.cal = ctx["splits"][part]
         train = ctx["splits"]["train"]["demand"].astype(float)
         self.mean, std = float(train.mean()), float(train.std(ddof=1))
-        # unseen-product stress test: the simulated product has another demand level. Scale his
+        # unseen-product stress test: the simulated product has another demand level. Scale the
         # textbook values to it, as our day-based rules scale with env.mu (ratio is 1 otherwise)
         r = env.mu / self.mean
         if abs(r - 1) > 1e-9:
@@ -153,7 +153,7 @@ class SupplyChain:
                     *[float(self.sku == name) for name in SKUS]]
         return np.array(obs, np.float32)
 
-    # ---- his order rules (unchanged logic) ----------------------------------------------
+    # ---- the original order rules (unchanged logic) ----------------------------------------------
     def orders_from_action(self, action):
         action = np.clip(action, -1, 1).reshape(3, ACTIONS_PER_AGENT)
         orders = []
@@ -197,7 +197,7 @@ class SupplyChain:
         return self.observe(), -cost / scale, False, self.env.t >= self.env.horizon, info
 
 
-# ---- measuring a policy (his calibration score for checkpoint selection and tuning) -------
+# ---- measuring a policy (the original calibration score, for checkpoint selection and tuning)---
 def simulate(choose_orders, split, sku, seeds, anchor=None):
     chain = SupplyChain(split, sku, window=None, anchor=anchor)
     out = []
@@ -214,7 +214,7 @@ def calibration_score(choose_orders, sku=None, anchor=None):
 
 
 class LarsPolicy:
-    """Plug a Lars model (or one of his rules) into our evaluation harness (src.eval.metrics)."""
+    """Plug an Echelon-HAPPO model (or one of its rules) into our evaluation harness (src.eval.metrics)."""
 
     def __init__(self, choose_orders, name, split, sku, event_driven=True, anchor=None):
         self.choose, self.name, self.split, self.sku = choose_orders, name, split, sku

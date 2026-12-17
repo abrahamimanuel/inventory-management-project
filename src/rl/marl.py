@@ -1,14 +1,14 @@
 """Decentralised multi-agent policy: one actor per tier, trained jointly (CTDE).
 
-Centralised Training, Decentralised Execution:
-  * EXECUTION: each tier's actor reads ONLY its own local observation block (see the env's
+Centralised training, decentralised execution:
+  * when acting, each tier's actor reads only its own local observation block (see the env's
     ``obs_mode="local"``) and outputs only its own order-up-to target. The Warehouse never
     sees customer demand, only the Retailer's orders. The Factory only sees Warehouse orders.
-  * TRAINING: a critic that sees all blocks estimates the value of the shared objective
-    (total supply-chain cost). The critic is used only for learning, never for decisions.
+  * during training, a critic that sees all blocks estimates the value of the shared objective
+    (total supply-chain cost). The critic is used for learning and never for decisions.
 
 All agents share one reward (cooperative team), so this measures what learning can do when
-information is NOT shared across tiers, compared with the centralised single-agent PPO.
+the tiers do not share information, compared with the centralised single-agent PPO.
 """
 from __future__ import annotations
 
@@ -82,15 +82,15 @@ class DecentralizedPolicy(ActorCriticPolicy):
 
 
 # --------------------------------------------------------------------------------------------
-# Variant A: decentralised agents that COMMUNICATE through multi-head attention
+# Variant A: decentralised agents that communicate through multi-head attention
 # --------------------------------------------------------------------------------------------
 class CommExtractor(nn.Module):
-    """Per-tier encoder -> message -> attention over OTHER tiers' messages -> per-tier head.
+    """Per-tier encoder -> message -> attention over the other tiers' messages -> per-tier head.
 
     Agent i never reads another tier's raw observation, only the learned message that tier
     chooses to send. A 64-number message (the default) is as wide as the tier's own encoding,
-    so it can pass on everything the tier knows: this is the "full communication" setting. Attention weights (who listens
-    to whom) are kept in ``last_attn`` for interpretation.
+    so it can pass on everything the tier knows (the "full communication" setting).
+    Attention weights (who listens to whom) are kept in ``last_attn`` for interpretation.
     """
 
     def __init__(self, n_tiers: int, local_dim: int, enc_dim: int, msg_dim: int, n_heads: int,
@@ -104,7 +104,7 @@ class CommExtractor(nn.Module):
         self.attn = nn.MultiheadAttention(msg_dim, n_heads, batch_first=True)
         self.heads = nn.ModuleList([_mlp(enc_dim + msg_dim, actor_hidden) for _ in range(n_tiers)])
         self.critic = _mlp(n_tiers * local_dim, critic_hidden)
-        # an agent attends only to the OTHER agents (True = blocked)
+        # an agent attends only to the other agents (True = blocked)
         self.register_buffer("self_mask", torch.eye(n_tiers, dtype=torch.bool))
         self.latent_dim_pi = n_tiers * actor_hidden[-1]
         self.latent_dim_vf = critic_hidden[-1]

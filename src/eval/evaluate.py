@@ -51,13 +51,13 @@ def _dirs(sku: str | None = None):
 
 
 def selected_main_tag(sku: str | None = None) -> str:
-    """Design picked on VALIDATION by src.eval.select_model (defaults to 'main')."""
+    """Design picked on validation by src.eval.select_model (defaults to 'main')."""
     f = _dirs(sku)[0] / "selected_model.json"
     return json.loads(f.read_text())["main_tag"] if f.exists() else "main"
 
 
 def selected_comm_tag(sku: str | None = None) -> str:
-    """Communication variant picked on VALIDATION by src.eval.select_comm (defaults to 'marl_comm')."""
+    """Communication variant picked on validation by src.eval.select_comm (defaults to 'marl_comm')."""
     f = _dirs(sku)[0] / "selected_comm.json"
     return json.loads(f.read_text())["comm_tag"] if f.exists() else "marl_comm"
 
@@ -144,7 +144,7 @@ def run(cfg: dict, split: str, tags=("main",), baseline_tag: str = "default", ex
     summary = g[KPI_COLS].mean()
     summary.insert(1, "total_cost_ci95", g["total_cost"].apply(ci95))
     summary["decision_time_us"] = pd.Series(timings)
-    # "best baseline" = cheapest CLASSICAL policy (never a learned one, e.g. PPO or MARL)
+    # "best baseline" = cheapest classical policy (never a learned one, e.g. PPO or MARL)
     best_base = summary.loc[[p.name for p in baselines], "total_cost"].idxmin()
     summary["cost_vs_best_baseline_%"] = 100 * (summary["total_cost"] / summary.loc[best_base, "total_cost"] - 1)
     summary.to_csv(RESULTS / f"{prefix}_summary.csv")

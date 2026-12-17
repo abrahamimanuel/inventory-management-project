@@ -1,6 +1,6 @@
 """Config loading, output folders and environment factory shared by baselines, RL and evaluation.
 
-The study has several products (configs/default.yaml, data.skus). One of them is ACTIVE per
+The study has several products (configs/default.yaml, data.skus). One of them is active per
 process: the INV_SKU environment variable if set (src.run_all --sku sets it for every job),
 otherwise data.sku in the config. Every script reads and writes the active product's folders:
     results/<SKU>/   models/<SKU>/   figures/<SKU>/
@@ -112,7 +112,7 @@ def get_splits(cfg: dict, item_id: str | None = None, store_id: str | None = Non
 def make_env(cfg: dict, split: str = "train", splits: dict | None = None, **kwargs) -> MultiEchelonInvEnv:
     """Train envs sample random 365-day windows; val/test envs replay the full period.
 
-    Normalisation always uses the TRAIN mean demand so the val/test data cannot leak in.
+    Normalisation always uses the training-period mean demand so the val/test data cannot leak in.
     """
     splits = splits or get_splits(cfg)
     s = splits[split]

@@ -1,8 +1,8 @@
 """Cost-ratio sensitivity: re-optimise every policy for each retailer stock-out penalty.
 
 For each ratio b_R / h_R in RATIOS (default config uses 10):
-  1. re-tune the classical baselines on TRAIN       (results/baseline_params_b{r}.json)
-  2. retrain PPO on TRAIN, select on VAL             (models/ppo_b{r}_seed0, order-up-to action)
+  1. re-tune the classical baselines on train       (results/baseline_params_b{r}.json)
+  2. retrain PPO on train, select on val             (models/ppo_b{r}_seed0, order-up-to action)
   3. evaluate everything on the chosen split
 The default ratio (10) reuses the validation-selected main PPO and the default baselines.
 

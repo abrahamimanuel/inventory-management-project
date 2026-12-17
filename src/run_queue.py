@@ -1,4 +1,4 @@
-"""Low-impact job queue: runs training jobs at BELOW-NORMAL priority, a few at a time.
+"""Low-impact job queue: runs training jobs at below-normal priority, a few at a time.
 
 Lets the project train on a shared machine without disrupting other work. Windows
 always schedules normal-priority programs first. Everything is CPU-only.
@@ -37,7 +37,7 @@ def preset_retrain_oul() -> list[tuple[str, list[str]]]:
 
 
 def preset_final_test() -> list[tuple[str, list[str]]]:
-    """The one-time final evaluation on the held-out TEST period (writes results/ and figures/)."""
+    """The one-time final evaluation on the held-out test period (writes results/ and figures/)."""
     return [
         ("final_headline", ["-m", "src.eval.evaluate", "--split", "test", "--extra-baseline-tags", "robust"]),
         ("final_sensitivity", ["-m", "src.eval.sensitivity", "--split", "test", "--extra-baseline-tags", "robust"]),
@@ -54,7 +54,7 @@ def preset_marl() -> list[tuple[str, list[str]]]:
 
 
 def preset_marl_test() -> list[tuple[str, list[str]]]:
-    """Single-agent vs multi-agent on the TEST period (headline table, figures, stress tests)."""
+    """Single-agent vs multi-agent on the test period (headline table, figures, stress tests)."""
     return [
         ("marl_headline", ["-m", "src.eval.evaluate", "--split", "test", "--extra-baseline-tags", "robust",
                            "--tags", "abl_oul", "robust", "marl"]),
@@ -82,14 +82,14 @@ def preset_marl_comm_stable() -> list[tuple[str, list[str]]]:
 
 
 def preset_marl_lr() -> list[tuple[str, list[str]]]:
-    """Control for the communication result: plain MARL (no messages) with the SAME decaying lr."""
+    """Control for the communication result: plain MARL (no messages) with the same decaying lr."""
     return [(f"ppo_marl_lr_seed{s}", ["-m", "src.rl.train_ppo", "--marl", "--lr", "1e-4", "--lr-decay",
                                       "--action-mode", "order_up_to", "--timesteps", "2000000",
                                       "--tag", "marl_lr", "--seed", str(s)]) for s in range(3)]
 
 
 def preset_marl_lr_val() -> list[tuple[str, list[str]]]:
-    """VALIDATION: matched comparison, both multi-agent versions trained with the decaying lr."""
+    """Validation: matched comparison, both multi-agent versions trained with the decaying lr."""
     return [("control_val", ["-m", "src.eval.evaluate", "--split", "val", "--out-prefix", "val_control",
                              "--tags", "abl_oul", "marl", "marl_lr", "@comm"])]
 
@@ -99,7 +99,7 @@ COMM_VARIANTS = ["marl_comm", "marl_comm_lr", "marl_comm_s16"]
 
 
 def preset_marl_comm_val() -> list[tuple[str, list[str]]]:
-    """VALIDATION only: compare the communication variants, pick one, then build the comparison
+    """Validation only: compare the communication variants, pick one, then build the comparison
     (run with --parallel 1: later steps read earlier outputs)."""
     return [
         ("comm_val_all", ["-m", "src.eval.evaluate", "--split", "val", "--out-prefix", "val_comm_all",
@@ -113,7 +113,7 @@ def preset_marl_comm_val() -> list[tuple[str, list[str]]]:
 
 
 def preset_marl_comm_test() -> list[tuple[str, list[str]]]:
-    """One-time TEST evaluation of variant A, with its own file names so earlier results stay intact."""
+    """One-time test evaluation of variant A, with its own file names so earlier results stay intact."""
     return [
         ("comm_test_eval", ["-m", "src.eval.evaluate", "--split", "test", "--out-prefix", "test_comm",
                             "--tags", *COMM_TAGS]),

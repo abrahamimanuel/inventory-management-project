@@ -1,12 +1,12 @@
-"""Stress tests: how the trained and tuned policies cope with conditions they were NOT tuned for.
+"""Stress tests: how the trained and tuned policies cope with conditions they were not tuned for.
 
-Policies are frozen (no re-tuning, no retraining) and evaluated on the TEST period under:
+Policies are frozen (no re-tuning, no retraining) and evaluated on the test period under:
   * lead-time uncertainty: deterministic -> default -> high variance -> supplier disruptions
   * demand shocks: promotion spikes, sudden level shift, extra noise
   * distribution shift: the next study product (configs/default.yaml data.skus), never seen in
     training or tuning, scaled by its own calibration mean
 
-The cost-ratio sweep, where policies ARE re-optimised for each cost structure, is
+The cost-ratio sweep, where policies are re-optimised for each cost structure, is
 in ``src.eval.cost_sweep``.
 
 Usage:  python -m src.eval.sensitivity --split test --tags abl_oul robust marl --extra-baseline-tags robust

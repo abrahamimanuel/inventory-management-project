@@ -93,7 +93,7 @@ def test_comm_attention_weights_valid(cfg):
 
 
 def test_comm_agents_hear_other_tiers(cfg):
-    """With communication, tier i's action DOES change when another tier's state changes."""
+    """With communication, tier i's action does change when another tier's state changes."""
     env = make_local(cfg)
     pol = comm_model(env).policy
     with torch.no_grad():

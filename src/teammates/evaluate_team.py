@@ -1,15 +1,15 @@
-"""Team comparison: our policies and the teammates' methods, all on OUR simulator and metrics.
+"""Team comparison: our policies and the other team methods, all on our simulator and metrics.
 
 Everyone is scored the same way: the product's full validation or test period, the same 30
 lead-time seeds, total supply-chain cost in our cost units (95% CI), cost vs the best tuned
 classical rule, fill rate, bullwhip and average stock. Learned methods: mean over their 3
 training seeds (each seed also listed in team_{split}_seeds.csv).
 
-  Anh   PPO with raw order quantities, Geevers et al. (2024) settings      models/<SKU>/ppo_team_anh_seed*/
-  Lars  Echelon-HAPPO: echelon (s,S) anchor + learned corrections          models/<SKU>/team_lars_seed*/
-        and his tuned anchor rule on its own (classical)                   results/<SKU>/lars_anchor_params.json
-  Intan  (s,Q) and (s,S) rules, textbook + bullwhip-first              results/<SKU>/rule_based_params.json
-        validation tuning (src/teammates/rule_based.py)
+  PPO (raw quantity)   raw order quantities, Geevers et al. (2024) settings   models/<SKU>/ppo_team_anh_seed*/
+  Echelon-HAPPO        echelon (s,S) anchor + learned corrections             models/<SKU>/team_lars_seed*/
+                       and its tuned anchor rule on its own (classical)       results/<SKU>/lars_anchor_params.json
+  Low-bullwhip rules   (s,Q) and (s,S), textbook values + bullwhip-first      results/<SKU>/rule_based_params.json
+                       validation tuning (src/teammates/rule_based.py)
 
 Writes results/<SKU>/team_{split}_summary.csv, team_{split}_seeds.csv, team_{split}_kpis_raw.csv.
 With --combine: results/report_team_comparison.csv (all products, test split).

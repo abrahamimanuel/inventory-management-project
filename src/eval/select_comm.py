@@ -1,4 +1,4 @@
-"""Pick the attention-communication MARL variant on VALIDATION (never on test).
+"""Pick the attention-communication MARL variant on validation (never on test).
 
 Reads results/{prefix}_kpis_raw.csv (from src.eval.evaluate on the validation split with all
 communication variants), averages total cost per variant over its training seeds and

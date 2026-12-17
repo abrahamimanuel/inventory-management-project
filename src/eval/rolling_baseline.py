@@ -1,6 +1,6 @@
-"""Rolling-window classical baselines: how much of PPO's gain is just keeping up with demand?
+"""Rolling-window classical baselines: the part of PPO's gain that only comes from tracking the demand level.
 
-The tuned base-stock, (s, Q) and (s, S) rules set their levels in DAYS of mean demand, and the
+The tuned base-stock, (s, Q) and (s, S) rules set their levels in days of mean demand, and the
 mean is frozen at the calibration value. When demand shifts (SKU_2 sells 42% less in the test
 period) a frozen rule keeps stocking for the old level, while PPO sees recent demand in its
 observation. Here each tuned rule keeps its days-of-cover parameters, but the demand level is
@@ -8,8 +8,8 @@ re-estimated every day as the mean of the last W days of observed sales, the sam
 sees (seeded with the calibration mean at the start, as for PPO). This is how such rules are
 usually run in practice: fixed cover targets, rolling demand forecast.
 
-Protocol: the rule and the window W are chosen per product on VALIDATION; the choice is then
-scored on TEST once. The full grid is saved too, for transparency.
+Protocol: the rule and the window W are chosen per product on validation; the choice is then
+scored on test once. The full grid is saved as well.
 
 Writes results/<SKU>/rolling_{val,test}_summary.csv and results/report_rolling_baseline.csv.
 
