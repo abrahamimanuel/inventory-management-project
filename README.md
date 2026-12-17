@@ -80,6 +80,20 @@ python -m src.eval.evaluate --split val --tags abl_oul --out-prefix check
 streamlit run app/streamlit_app.py             # interactive demo in the browser (pick the product in the sidebar)
 ```
 
+### Notebook version (optional)
+
+If a notebook is easier to follow, [notebooks/Inventory_Management_Workflow.ipynb](notebooks/Inventory_Management_Workflow.ipynb)
+walks through the whole study in one file: data and product selection, the simulator, the classical
+rules, training and model selection, the test results, the stress tests and the members' original
+experiments, with the code behind each step. Its saved outputs can be read on GitHub without running
+anything. To run it yourself, install Jupyter (`pip install jupyter`, or use VS Code with the Python
+extension) and run all cells from anywhere inside the repository.
+
+The notebook only reads the saved results and models and shows them; it does not train or evaluate
+anything. **We recommend the main code above** (`python -m src.run_all`, the scripts in `src/` and
+the dashboard) for reproducing or checking the results, because that is what produced every number
+in the report.
+
 ### Put the dashboard online (free)
 
 The dashboard runs on [Streamlit Community Cloud](https://share.streamlit.io) at no cost:
@@ -388,6 +402,7 @@ other_models/               the three teammates' original projects (code, models
 src/run_all.py              the whole pipeline in one command, per product (resumable, skips finished jobs)
 src/run_queue.py            low-priority job queue (CPU only), the same jobs in smaller presets
 app/streamlit_app.py        interactive demo (choose the product in the sidebar): live run, average over N seeds, fixed stress tests
+notebooks/                  optional walkthrough of the whole study in one notebook (reads saved results, no training)
 tests/                      environment and multi-agent unit tests
 ```
 
