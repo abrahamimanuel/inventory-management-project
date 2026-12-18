@@ -26,3 +26,7 @@ Requirements/
 TODO.md
 _anh_nb.txt
 other_models/Anh Model/*.pdf
+
+# submission package (built from the repository, uploaded to the course portal separately)
+report/Group5_Submission/
+report/Group5_Submission.zip
