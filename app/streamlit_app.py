@@ -23,7 +23,7 @@ from src.eval.evaluate import all_baselines, env_kwargs_for, load_ppo_models, se
 from src.eval.metrics import kpis, run_episode
 from src.rl.policies import RLPolicy
 from src.teammates import rule_based
-from src.teammates.lars_env import LarsPolicy, anchor_file
+from src.teammates.lars_env import LarsPolicy
 from src.utils import ROOT as PROJECT, get_splits, load_config, make_env, override, sku_dirs, sku_list
 
 st.set_page_config(page_title="RL Inventory Control Demo", layout="wide")
@@ -31,27 +31,22 @@ STAGES = ["Retailer", "Warehouse", "Factory"]
 SPLIT_NAME = {"test": "Testing", "val": "Validation"}
 LARS, LARS_RULE = "Echelon-HAPPO", "Echelon (s,S) rule"
 TEAM_METHODS = ["PPO (raw quantity)", LARS, LARS_RULE, *rule_based.NAMES.values()]
+# The six methods the report and slides use; the sidebar and the seed-average tab offer only these.
+SHOWN = ["Base-stock", "(s, Q)", "(s, S)", "PPO (RL)", "MARL + attention comm", LARS]
 
 
 @st.cache_resource
 def load_policies(sku: str):
-    extra = ["robust"] if (sku_dirs(sku)[0] / "baseline_params_robust.json").exists() else []
-    pols = {p.name: (p, {}) for p in all_baselines("default", extra, sku=sku)}
-    for _, model, args, label in load_ppo_models([selected_main_tag(sku), "robust", "marl",
-                                                  selected_comm_tag(sku), "team_anh"], sku=sku):
+    pols = {p.name: (p, {}) for p in all_baselines("default", [], sku=sku)}
+    for _, model, args, label in load_ppo_models([selected_main_tag(sku), selected_comm_tag(sku)], sku=sku):
         if label not in pols:   # first trained seed of each tag is enough for the demo
             pols[label] = (RLPolicy(model, name=label), env_kwargs_for(args))
-    # Echelon-HAPPO, retrained on this simulator (src/teammates), and its tuned anchor rule
-    if anchor_file(sku).exists():
-        pols[LARS_RULE] = (LarsPolicy(lambda ch: ch.orders_event(np.zeros(9)), LARS_RULE, "Testing", sku), {})
+    # Echelon-HAPPO, retrained on this simulator (src/teammates)
     lars = sku_dirs(sku)[1] / "team_lars_seed0" / "model.pt"
     if lars.exists():
         from src.teammates.lars_train import load_model
         pols[LARS] = (LarsPolicy(load_model(lars).predict_orders, LARS, "Testing", sku), {})
-    # low-bullwhip (s,Q) and (s,S) rules, re-tuned on this simulator
-    for p in rule_based.load_policies(sku_dirs(sku)[0] / "rule_based_params.json", sku=sku):
-        pols[p.name] = (p, {})
-    return pols
+    return {name: pols[name] for name in SHOWN if name in pols}
 
 
 @st.cache_data
@@ -95,28 +90,17 @@ def policy_help():
         "**Classical rules** (parameters tuned with Optuna on the calibration period, then fixed)\n"
         "- **Base-stock**: every day, order back up to a fixed target level S.\n"
         "- **(s, Q)**: when the position falls to s or below, order a fixed batch Q (or several, if needed).\n"
-        "- **(s, S)**: when the position falls to s or below, order back up to S.\n"
-        "- **(s, S)-robust**: the same (s, S) rule, tuned under random lead-time spreads and random shipment "
-        "delays so it holds up better when supply gets worse.\n\n"
+        "- **(s, S)**: when the position falls to s or below, order back up to S.\n\n"
         "**Reinforcement learning** (trained by trial and error in the simulator; the reward is minus the day's "
         "total chain cost)\n"
         "- **PPO (RL)**: one agent sees the whole chain plus the last 7 days of demand and sets an order-up-to "
         "target for every tier, every day.\n"
-        "- **PPO-robust**: the same PPO, trained under random lead-time spreads and shipment delays, and it "
-        "also sees recent delivery times.\n"
-        "- **MARL (decentralized)**: one agent per tier, each seeing only its own tier and the orders it "
-        "receives; all share the chain-cost reward.\n"
-        "- **MARL + attention comm**: the same agents, but each one also reads short learned messages from the "
-        "other two tiers before deciding.\n\n"
-        "**Other team methods** (built in separate projects, then retrained or re-tuned on this simulator)\n"
+        "- **MARL + attention comm**: one agent per tier, each seeing its own tier and the orders it receives, "
+        "plus short learned messages from the other two tiers before deciding; all share the chain-cost "
+        "reward.\n"
         "- **Echelon-HAPPO**: three agents that do not order from scratch. They make small corrections to a "
-        "tuned echelon (s, S) rule, and only on days when the rule would order.\n"
-        "- **Echelon (s,S) rule**: that tuned rule on its own, with no learning. It works on the stock of a tier "
-        "plus everything below it.\n"
-        "- **PPO (raw quantity)**: PPO that outputs order quantities directly instead of target levels "
-        "(settings from Geevers et al., 2024).\n"
-        "- **(s,Q) / (s,S) low-bullwhip rule**: textbook reorder points and EOQ batch sizes, re-tuned to keep "
-        "factory order swings as low as possible while serving 95% of demand on the day.\n\n"
+        "tuned echelon (s, S) rule (built on the stock of a tier plus everything below it), and only on days "
+        "when the rule would order. Retrained on this simulator.\n\n"
         "Learned methods use their first training seed here. The stress-test tab averages all three.")
 
 
@@ -372,7 +356,6 @@ with tab_avg:
                        "at the edge and keep their real value as the label.")
 
         view = pd.DataFrame({
-            "Group": [owner(p) for p in stats.index],
             "Mean total cost": stats["mean"].map("{:,.0f}".format),
             "95% CI": stats["ci"].map("± {:,.0f}".format),
             **({f"vs {ref}": stats["vs"].map(pct),
@@ -436,16 +419,11 @@ with tab_stress:
                     v = pv.loc[m, c]
                     fig_s.add_annotation(x=cols[j], y=m, text=f"{v:+.0f}%" if abs(v) >= 9.5 else f"{v:+.1f}%",
                                          showarrow=False, font=dict(size=11, color="white" if abs(v) > 28 else vs.INK))
-            n_ours = sum(owner(m) == "Ours" for m in rows_m)
-            n_team = sum(owner(m) == "Team method" for m in rows_m)
-            for y_sep in (n_ours - 0.5, n_ours + n_team - 0.5):     # separate ours / other team methods / classical
-                fig_s.add_shape(type="line", xref="paper", x0=0, x1=1, y0=y_sep, y1=y_sep,
-                                line=dict(color=vs.INK2, width=1.5))
             fig_s.update_layout(height=60 + 38 * len(rows_m), template="plotly_white",
                                 yaxis=dict(autorange="reversed"), xaxis=dict(side="top"),
                                 margin=dict(t=40, b=10, l=10, r=10))
-            st.markdown(f"**{sku} ({cfg0['data']['pattern']}).** Rows: ours, then the other team methods, then our "
-                        "classical rules. Cells beyond ±50% keep the darkest colour but show their real value.")
+            st.markdown(f"**{sku} ({cfg0['data']['pattern']}).** Cells beyond ±50% keep the darkest colour but "
+                        "show their real value.")
             st.plotly_chart(fig_s, use_container_width=True)
             st.caption("Cheapest classical rule in each scenario: " +
                        ", ".join(f"{short_scenario(c)} {ref[c]}" for c in scen) + ".")
@@ -454,7 +432,7 @@ with tab_stress:
                         "the cheapest classical rule, and its worst result.")
             summ = []
             for m in [x for x in STRESS_ORDER if x in set(allst["policy"]) and owner(x) != "Classical"]:
-                r = {"Method": m, "Group": owner(m)}
+                r = {"Method": m}
                 for k in sorted(allst["sku"].unique()):
                     x = allst[(allst["sku"] == k) & (allst["policy"] == m)]["cost_vs_best_classical_%"]
                     r[f"{k} cheaper"] = f"{(x < 0).sum()} / {len(x)}"
@@ -462,7 +440,7 @@ with tab_stress:
                 summ.append(r)
             st.dataframe(pd.DataFrame(summ).set_index("Method"), use_container_width=True)
             with st.expander(f"Full numbers for {sku}"):
-                tbl = d[d["policy"].isin(STRESS_ORDER)][["scenario", "policy", "owner", "total_cost", "cost_vs_best_classical_%", "fill_rate",
+                tbl = d[d["policy"].isin(STRESS_ORDER)][["scenario", "policy", "total_cost", "cost_vs_best_classical_%", "fill_rate",
                          "bullwhip_weekly_Factory", "best_classical"]].copy()
                 tbl["fill_rate"] = 100 * tbl["fill_rate"]
                 st.dataframe(tbl.style.format({"total_cost": "{:,.0f}", "cost_vs_best_classical_%": "{:+.1f}%",

@@ -1,5 +1,12 @@
 # Multi-Echelon Inventory Replenishment with Reinforcement Learning
 
+[![Open the live demo](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://inventory-management-project-ftvidtqhyulknjgmuiyae6.streamlit.app/)
+
+> **Live demo:** https://inventory-management-project-ftvidtqhyulknjgmuiyae6.streamlit.app/
+>
+> Runs in the browser with nothing to install. If the app has been idle, click the wake-up button
+> and wait about a minute.
+
 ## Getting the data
 
 All experiments use the **M5 Forecasting Accuracy** dataset: daily unit sales of Walmart products
@@ -96,7 +103,9 @@ in the report.
 
 ### Put the dashboard online (free)
 
-The dashboard runs on [Streamlit Community Cloud](https://share.streamlit.io) at no cost:
+Our copy is already online at
+https://inventory-management-project-ftvidtqhyulknjgmuiyae6.streamlit.app/. To host your own, use
+[Streamlit Community Cloud](https://share.streamlit.io), which is free:
 
 1. Push this repository to GitHub (public, or private if only invited people should see it).
 2. Sign in at share.streamlit.io with GitHub and click **Create app**. Choose the repository, the
